@@ -1,0 +1,81 @@
+🏥 SANJEEVNI MEDICINE PHOTOS GUIDE 📷
+==========================================
+
+📁 FOLDER LOCATION: 
+C:\Users\hp\firebase-login-page\images\medicines\
+
+📋 ALL 20 MEDICINES WITH SUGGESTED IMAGE FILENAMES:
+==================================================
+
+🩹 PAIN RELIEF MEDICINES:
+1. paracetamol-500mg.jpg     → Paracetamol 500mg (Crocin)
+2. ibuprofen-400mg.jpg       → Ibuprofen 400mg (Brufen)
+3. dolo-650mg.jpg            → Dolo 650mg (Dolo)
+
+💊 VITAMINS & SUPPLEMENTS:
+4. vitamin-d3.jpg            → Vitamin D3 (Calcirol)
+5. calcium-magnesium.jpg     → Calcium + Magnesium (Shelcal)
+6. vitamin-c-500mg.jpg       → Vitamin C 500mg (Limcee)
+7. multivitamin.jpg          → Multivitamin (Revital)
+8. iron-folic-acid.jpg       → Iron + Folic Acid (IFA)
+
+❤️ CARDIAC CARE MEDICINES:
+9. amlodipine-5mg.jpg        → Amlodipine 5mg (Amlong)
+10. aspirin-75mg.jpg         → Aspirin 75mg (Ecosprin)
+11. losartan-50mg.jpg        → Losartan 50mg (Cozaar)
+
+🩺 DIABETES CARE MEDICINES:
+12. metformin-500mg.jpg      → Metformin 500mg (Glycomet)
+13. glimepiride-1mg.jpg      → Glimepiride 1mg (Amaryl)
+
+💉 ANTIBIOTICS:
+14. amoxicillin-500mg.jpg    → Amoxicillin 500mg (Novamox)
+15. azithromycin-250mg.jpg   → Azithromycin 250mg (Zithromax) - OUT OF STOCK
+16. ciprofloxacin-500mg.jpg  → Ciprofloxacin 500mg (Cifran)
+
+🌿 WELLNESS & GENERAL HEALTH:
+17. cetirizine-10mg.jpg      → Cetirizine 10mg (Zyrtec)
+18. omeprazole-20mg.jpg      → Omeprazole 20mg (Omez)
+19. probiotics.jpg           → Probiotics (Bifilac)
+20. pantoprazole-40mg.jpg    → Pantoprazole 40mg (Pan)
+
+📝 HOW TO ADD PHOTOS:
+====================
+
+STEP 1: GET YOUR IMAGES
+- Take photos of medicine boxes/strips
+- Download from medicine websites
+- Use stock medicine photos
+- Recommended size: 300x200 pixels minimum
+
+STEP 2: NAME YOUR FILES
+- Use the exact filenames listed above
+- Supported formats: .jpg, .png, .webp
+- Example: "paracetamol-500mg.jpg"
+
+STEP 3: PLACE IN FOLDER
+- Copy images to: C:\Users\hp\firebase-login-page\images\medicines\
+- Make sure filenames match exactly
+
+STEP 4: UPDATE CODE (OPTIONAL)
+- Images without filenames will show placeholder
+- To add more images, edit the JavaScript file:
+  patient-dashboard.js → MedicineStore → loadPopularMedicines()
+- Add: imageUrl: 'images/medicines/filename.jpg'
+
+🎯 EXAMPLE: Adding Paracetamol Photo
+===================================
+1. Save image as: paracetamol-500mg.jpg
+2. Copy to: C:\Users\hp\firebase-login-page\images\medicines\paracetamol-500mg.jpg
+3. Photo will automatically show in the app!
+
+✅ CURRENT STATUS:
+==================
+- paracetamol-500mg.jpg ✅ (ADDED)
+- vitamin-d3.jpg ✅ (ADDED)  
+- metformin-500mg.jpg ✅ (ADDED)
+- calcium-magnesium.jpg ✅ (ADDED)
+- multivitamin.jpg ✅ (USING SAMPLE URL)
+- All others: 📷 Placeholder (Add your images!)
+
+💡 TIP: If no image is found, a nice placeholder with pills icon will show instead!

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Images Test - Sanjeevni</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .medicine-card {
+            border: 2px solid #e0e7ff;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .medicine-image {
+            width: 120px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f8faff;
+            border: 2px solid #e0e7ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .medicine-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .medicine-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            font-size: 0.8rem;
+            height: 100%;
+            width: 100%;
+        }
+        .medicine-placeholder i {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            color: #d1d5db;
+        }
+        .medicine-info h3 {
+            margin: 0 0 5px 0;
+            color: #374151;
+        }
+        .medicine-brand {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .medicine-price {
+            color: #10b981;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .status {
+            color: #10b981;
+            font-size: 0.9rem;
+        }
+        .instructions {
+            background: #ddd6fe;
+            color: #4f46e5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .instructions h3 {
+            margin-top: 0;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 Sanjeevni Medicine Images Test</h1>
+        
+        <div class="instructions">
+            <h3>📷 How to Add Medicine Photos:</h3>
+            <p><strong>1.</strong> Place your medicine images in: <code>images/medicines/</code> folder</p>
+            <p><strong>2.</strong> Use exact filenames like: <code>paracetamol-500mg.jpg</code></p>
+            <p><strong>3.</strong> Refresh this page to see your images!</p>
+        </div>
+
+        <h2>Sample Medicine Cards:</h2>
+
+        <div class="medicine-card">
+            <div class="medicine-image">
+                <img src="images/medicines/paracetamol-500mg.jpg" 
+                     alt="Paracetamol 500mg" 
+                     class="medicine-photo"
+                     onerror="this.parentElement.innerHTML='<div class=&quot;medicine-placeholder&quot;><i class=&quot;fas fa-pills&quot;></i><span>Add Image</span></div>'">
+            </div>
+            <div class="medicine-info">
+                <h3>Paracetamol 500mg</h3>
+                <div class="medicine-brand">Crocin</div>
+                <div class="medicine-price">₹25.00</div>
+                <div class="status">✅ Image Path Added</div>
+            </div>
+        </div>
+
+        <div class="medicine-card">
+            <div class="medicine-image">
+                <img src="images/medicines/vitamin-d3.jpg" 
+                     alt="Vitamin D3" 
+                     class="medicine-photo"
+                     onerror="this.parentElement.innerHTML='<div class=&quot;medicine-placeholder&quot;><i class=&quot;fas fa-pills&quot;></i><span>Add Image</span></div>'">
+            </div>
+            <div class="medicine-info">
+                <h3>Vitamin D3</h3>
+                <div class="medicine-brand">Calcirol</div>
+                <div class="medicine-price">₹180.00</div>
+                <div class="status">✅ Image Path Added</div>
+            </div>
+        </div>
+
+        <div class="medicine-card">
+            <div class="medicine-image">
+                <img src="images/medicines/metformin-500mg.jpg" 
+                     alt="Metformin 500mg" 
+                     class="medicine-photo"
+                     onerror="this.parentElement.innerHTML='<div class=&quot;medicine-placeholder&quot;><i class=&quot;fas fa-pills&quot;></i><span>Add Image</span></div>'">
+            </div>
+            <div class="medicine-info">
+                <h3>Metformin 500mg</h3>
+                <div class="medicine-brand">Glycomet</div>
+                <div class="medicine-price">₹45.00</div>
+                <div class="status">✅ Image Path Added</div>
+            </div>
+        </div>
+
+        <div class="medicine-card">
+            <div class="medicine-image">
+                <img src="images/medicines/ibuprofen-400mg.jpg" 
+                     alt="Ibuprofen 400mg" 
+                     class="medicine-photo"
+                     onerror="this.parentElement.innerHTML='<div class=&quot;medicine-placeholder&quot;><i class=&quot;fas fa-pills&quot;></i><span>Add Image</span></div>'">
+            </div>
+            <div class="medicine-info">
+                <h3>Ibuprofen 400mg</h3>
+                <div class="medicine-brand">Brufen</div>
+                <div class="medicine-price">₹35.00</div>
+                <div class="status">📷 Placeholder (Add image to see it!)</div>
+            </div>
+        </div>
+
+        <div class="medicine-card">
+            <div class="medicine-image">
+                <div class="medicine-placeholder">
+                    <i class="fas fa-pills"></i>
+                    <span>Photo</span>
+                </div>
+            </div>
+            <div class="medicine-info">
+                <h3>Calcium + Magnesium</h3>
+                <div class="medicine-brand">Shelcal</div>
+                <div class="medicine-price">₹120.00</div>
+                <div class="status">📷 Placeholder (No image path set)</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 30px; padding: 15px; background: #f0f9ff; border-radius: 8px;">
+            <h3>🎯 Quick Test:</h3>
+            <p>1. Add any image named <code>paracetamol-500mg.jpg</code> to the <code>images/medicines/</code> folder</p>
+            <p>2. Refresh this page</p>
+            <p>3. The first medicine card should show your image!</p>
+        </div>
+    </div>
+</body>
+</html>

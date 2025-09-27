@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanjeevni - Patient Dashboard</title>
+    <meta name="description" content="Patient health dashboard for Sanjeevni digital healthcare platform">
+    <link rel="stylesheet" href="css/patient-dashboard.css">
+    <link rel="stylesheet" href="css/notifications.css">
+    <link rel="stylesheet" href="css/payment.css">
+    <link rel="stylesheet" href="css/simple-notifications.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    
+    <link rel="icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f3e5.png" type="image/png">
+    
+    <style>
+        /* Error display styles */
+        .error-banner {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+            margin: 10px;
+            display: none;
+        }
+        
+        .loading-banner {
+            background: #cce7ff;
+            color: #004085;
+            padding: 15px;
+            border: 1px solid #b8daff;
+            border-radius: 4px;
+            margin: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Banner -->
+    <div class="loading-banner" id="loading-banner">
+        <i class="fas fa-spinner fa-spin"></i> Loading Patient Dashboard...
+    </div>
+    
+    <!-- Error Banner -->
+    <div class="error-banner" id="error-banner">
+        <strong>Error:</strong> <span id="error-message">Unknown error occurred</span>
+        <br>
+        <button onclick="window.location.reload()" style="margin-top: 10px;">
+            <i class="fas fa-refresh"></i> Reload Page
+        </button>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <!-- Logo -->
+            <div class="header-logo">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <div class="logo-text">
+                        <div class="logo-title">Sanjeevni</div>
+                        <div class="logo-subtitle">Healthcare Platform</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="nav-menu">
+                <button class="nav-item active" data-section="overview">
+                    <i class="fas fa-home"></i>
+                    <span>Overview</span>
+                </button>
+                <button class="nav-item" data-section="appointments">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Appointments</span>
+                </button>
+                <button class="nav-item" data-section="doctors">
+                    <i class="fas fa-user-md"></i>
+                    <span>Doctors</span>
+                </button>
+                <button class="nav-item" data-section="prescriptions">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                    <span>Prescriptions</span>
+                </button>
+                <button class="nav-item" data-section="medicine-store">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Medicine Store</span>
+                </button>
+                <button class="nav-item" data-section="reports">
+                    <i class="fas fa-file-medical"></i>
+                    <span>Reports</span>
+                </button>
+            </nav>
+            
+            <!-- User Menu -->
+            <div class="header-actions">
+                <!-- Notifications -->
+                <button class="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">0</span>
+                </button>
+                
+                <!-- Medicine Cart -->
+                <button class="cart-btn" onclick="SimpleMedicineStore.showCart()" title="Medicine Cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" style="display: none;">0</span>
+                </button>
+                
+                <!-- User Profile -->
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=Patient&background=2196F3&color=fff" alt="Profile" class="user-avatar">
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">Loading...</div>
+                        <div class="user-role">Patient</div>
+                    </div>
+                    <div class="user-menu-dropdown">
+                        <button class="user-menu-item">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </button>
+                        <button class="user-menu-item">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings</span>
+                        </button>
+                        <hr>
+                        <button class="user-menu-item logout-btn" id="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Overview Section -->
+        <section id="overview" class="section active">
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h1>Welcome to Your Health Dashboard</h1>
+                    <p>Manage your health with Sanjeevni's comprehensive digital healthcare services</p>
+                </div>
+                <div class="welcome-actions">
+                    <button class="btn-primary" onclick="showNotification('Feature coming soon!', 'info')">
+                        <i class="fas fa-calendar-plus"></i>
+                        <span>Book Appointment</span>
+                    </button>
+                    <button class="btn-secondary" onclick="switchSection('medicine-store')">
+                        <i class="fas fa-pills"></i>
+                        <span>Order Medicine</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">3</div>
+                        <div class="stat-label">Upcoming Appointments</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">2</div>
+                        <div class="stat-label">Active Prescriptions</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-medical"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">8</div>
+                        <div class="stat-label">Medical Reports</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">5</div>
+                        <div class="stat-label">Doctors</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Medicine Store Section -->
+        <section id="medicine-store" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-shopping-cart"></i> Medicine Store</h2>
+                <p>Order medicines from nearby pharmacies with home delivery</p>
+            </div>
+            <div class="section-content">
+                <!-- Search and Filters -->
+                <div class="medicine-search-bar">
+                    <div class="search-container">
+                        <input type="text" id="medicine-search-input" placeholder="Search medicines, brands, or health conditions..." autocomplete="off">
+                        <button class="search-btn" onclick="searchMedicines()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="prescription">Prescription</button>
+                        <button class="filter-btn" data-filter="otc">Over the Counter</button>
+                        <button class="filter-btn" data-filter="wellness">Wellness</button>
+                    </div>
+                </div>
+
+                <!-- Category Cards -->
+                <div class="category-section">
+                    <h3>Shop by Category</h3>
+                    <div class="category-grid">
+                        <div class="category-card" onclick="filterByCategory('pain-relief')">
+                            <div class="category-icon">
+                                <i class="fas fa-hand-holding-medical"></i>
+                            </div>
+                            <h4>Pain Relief</h4>
+                            <p>Headaches, body pain, fever</p>
+                        </div>
+                        <div class="category-card" onclick="filterByCategory('vitamins')">
+                            <div class="category-icon">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <h4>Vitamins</h4>
+                            <p>Daily supplements, immunity</p>
+                        </div>
+                        <div class="category-card" onclick="filterByCategory('diabetes')">
+                            <div class="category-icon">
+                                <i class="fas fa-syringe"></i>
+                            </div>
+                            <h4>Diabetes Care</h4>
+                            <p>Blood sugar management</p>
+                        </div>
+                        <div class="category-card" onclick="filterByCategory('cardiac')">
+                            <div class="category-icon">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                            <h4>Heart Care</h4>
+                            <p>Blood pressure, cholesterol</p>
+                        </div>
+                        <div class="category-card" onclick="filterByCategory('antibiotics')">
+                            <div class="category-icon">
+                                <i class="fas fa-shield-virus"></i>
+                            </div>
+                            <h4>Antibiotics</h4>
+                            <p>Infection treatment</p>
+                        </div>
+                        <div class="category-card" onclick="filterByCategory('wellness')">
+                            <div class="category-icon">
+                                <i class="fas fa-spa"></i>
+                            </div>
+                            <h4>Wellness</h4>
+                            <p>Skincare, haircare</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Popular Medicines -->
+                <div class="popular-medicines-section">
+                    <div class="section-header-inline">
+                        <h3><i class="fas fa-pills"></i> All Medicines (20 Available)</h3>
+                        <div class="medicine-summary">
+                            <span class="medicine-count">📊 Pain Relief (3) • Vitamins (5) • Cardiac (3) • Diabetes (2) • Antibiotics (3) • Wellness (4)</span>
+                        </div>
+                        <button class="btn-link" onclick="initializeMedicineStore()" title="Refresh medicines">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="popular-medicines-grid" class="medicines-grid">
+                        <!-- Loading state -->
+                        <div class="loading-medicines">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading medicines...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Pharmacy Map -->
+                <div class="pharmacy-map-section">
+                    <div class="section-header-inline">
+                        <h3><i class="fas fa-map-marked-alt"></i> Pharmacy Locations</h3>
+                        <div class="map-controls">
+                            <div class="radius-control">
+                                <label for="search-radius">Search Radius:</label>
+                                <select id="search-radius" onchange="updateMapRadius()">
+                                    <option value="5">5 km</option>
+                                    <option value="10" selected>10 km</option>
+                                    <option value="20">20 km</option>
+                                    <option value="50">50 km</option>
+                                </select>
+                            </div>
+                            <button class="btn-outline btn-sm" onclick="refreshPharmacyMap()" title="Refresh map">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                            <button class="btn-outline btn-sm" onclick="centerOnLocation()" title="Center on my location">
+                                <i class="fas fa-crosshairs"></i> My Location
+                            </button>
+                            <button class="btn-outline btn-sm" onclick="toggleMapFullscreen()" title="Toggle fullscreen">
+                                <i class="fas fa-expand"></i> Fullscreen
+                            </button>
+                        </div>
+                    </div>
+                    <div class="map-container">
+                        <div id="pharmacy-map" class="interactive-map">
+                            <!-- Map will be loaded here -->
+                        </div>
+                        <div class="map-info">
+                            <div class="map-legend">
+                                <h4>Map Legend</h4>
+                                <div class="legend-item">
+                                    <div class="legend-marker user-location"></div>
+                                    <span>Your Location</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-marker pharmacy-open"></div>
+                                    <span>Open Pharmacy</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-marker pharmacy-closed"></div>
+                                    <span>Closed Pharmacy</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-marker radius-circle"></div>
+                                    <span>Search Radius</span>
+                                </div>
+                            </div>
+                            <div class="location-status">
+                                <div id="location-status">📍 Detecting location...</div>
+                                <div id="pharmacy-count">🏥 Scanning for pharmacies...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nearby Pharmacies -->
+                <div class="nearby-pharmacies-section">
+                    <div class="section-header-inline">
+                        <h3><i class="fas fa-map-marker-alt"></i> Nearby Pharmacies</h3>
+                        <div class="location-info">
+                            <i class="fas fa-location-arrow"></i>
+                            <span id="user-location-display">Detecting location...</span>
+                        </div>
+                    </div>
+                    <div id="nearby-pharmacies-grid" class="pharmacies-grid">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Active Orders -->
+                <div class="active-orders-section">
+                    <div class="section-header-inline">
+                        <h3><i class="fas fa-box"></i> Your Orders</h3>
+                        <button class="btn-link" onclick="viewAllOrders()">View All Orders</button>
+                    </div>
+                    <div id="active-orders-grid" class="orders-grid">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Health Tips -->
+                <div class="health-tips-section">
+                    <h3><i class="fas fa-lightbulb"></i> Health Tips</h3>
+                    <div class="tips-grid">
+                        <div class="tip-card">
+                            <div class="tip-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h4>Take Medicine on Time</h4>
+                            <p>Set reminders to take your prescribed medicines at the right time for better health outcomes.</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-icon">
+                                <i class="fas fa-thermometer"></i>
+                            </div>
+                            <h4>Store Medicines Properly</h4>
+                            <p>Keep medicines in a cool, dry place away from direct sunlight to maintain their effectiveness.</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <h4>Check Expiry Dates</h4>
+                            <p>Always check medicine expiry dates before consumption and dispose of expired medicines safely.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Other sections -->
+        <section id="appointments" class="section">
+            <div class="section-header">
+                <h2>Appointments</h2>
+                <p>Manage your medical appointments</p>
+            </div>
+            <div class="section-content">
+                <div class="empty-state">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3>Appointments section coming soon</h3>
+                    <p>This feature is under development</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="doctors" class="section">
+            <div class="section-header">
+                <h2>Doctors</h2>
+                <p>Find and connect with qualified doctors</p>
+            </div>
+            <div class="section-content">
+                <div class="empty-state">
+                    <i class="fas fa-user-md"></i>
+                    <h3>Doctors section coming soon</h3>
+                    <p>This feature is under development</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="prescriptions" class="section">
+            <div class="section-header">
+                <h2>Prescriptions</h2>
+                <p>Manage your prescriptions and medications</p>
+            </div>
+            <div class="section-content">
+                <div class="empty-state">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                    <h3>Prescriptions section coming soon</h3>
+                    <p>This feature is under development</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="reports" class="section">
+            <div class="section-header">
+                <h2>Reports</h2>
+                <p>View and download your medical reports</p>
+            </div>
+            <div class="section-content">
+                <div class="empty-state">
+                    <i class="fas fa-file-medical"></i>
+                    <h3>Reports section coming soon</h3>
+                    <p>This feature is under development</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <!-- Leaflet Map JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <script>
+        // Global error handling
+        window.onerror = function(message, source, lineno, colno, error) {
+            console.error('Global error:', { message, source, lineno, colno, error });
+            showError(`Script error: ${message} at ${source}:${lineno}`);
+            return false;
+        };
+
+        window.addEventListener('unhandledrejection', function(event) {
+            console.error('Unhandled promise rejection:', event.reason);
+            showError(`Promise error: ${event.reason}`);
+        });
+
+        function showError(message) {
+            document.getElementById('loading-banner').style.display = 'none';
+            document.getElementById('error-message').textContent = message;
+            document.getElementById('error-banner').style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('error-banner').style.display = 'none';
+        }
+
+        // Basic functionality
+        function switchSection(sectionId) {
+            try {
+                document.querySelectorAll('.section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.querySelectorAll('.nav-item').forEach(nav => {
+                    nav.classList.remove('active');
+                });
+                
+                const targetSection = document.getElementById(sectionId);
+                if (targetSection) {
+                    targetSection.classList.add('active');
+                }
+                
+                const targetNav = document.querySelector(`[data-section="${sectionId}"]`);
+                if (targetNav) {
+                    targetNav.classList.add('active');
+                }
+                
+                // Initialize medicine store when switching to it
+                if (sectionId === 'medicine-store' && typeof SimpleMedicineStore !== 'undefined') {
+                    setTimeout(() => {
+                        console.log('Reinitializing medicine store...');
+                        SimpleMedicineStore.init();
+                        
+                        // Also initialize pharmacy map if it exists
+                        if (typeof initializePharmacyMap !== 'undefined') {
+                            console.log('Initializing pharmacy map...');
+                            initializePharmacyMap();
+                        }
+                    }, 100);
+                }
+            } catch (error) {
+                console.error('Error switching sections:', error);
+                showError('Failed to switch sections');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            // Simple notification fallback
+            if (typeof notificationSystem !== 'undefined' && notificationSystem.showSimpleToast) {
+                notificationSystem.showSimpleToast(message, type);
+            } else {
+                // Fallback to basic notification
+                alert(message);
+            }
+        }
+
+        function searchMedicines() {
+            if (typeof SimpleMedicineStore !== 'undefined') {
+                SimpleMedicineStore.searchMedicines();
+            } else {
+                const query = document.getElementById('medicine-search-input').value;
+                console.log('Searching for:', query);
+                showNotification('Search functionality will be available soon!', 'info');
+            }
+        }
+
+        function viewAllOrders() {
+            showNotification('Order history feature will be available soon!', 'info');
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Patient dashboard loading...');
+            
+            try {
+                // Hide loading banner after a delay
+                setTimeout(() => {
+                    document.getElementById('loading-banner').style.display = 'none';
+                    hideError();
+                }, 1000);
+
+                // Initialize navigation
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const section = item.getAttribute('data-section');
+                        if (section) {
+                            switchSection(section);
+                        }
+                    });
+                });
+
+                // Set user name
+                const userName = localStorage.getItem('userName') || 'Patient User';
+                document.getElementById('user-name').textContent = userName;
+
+                // Initialize logout
+                document.getElementById('logout-btn').addEventListener('click', () => {
+                    if (confirm('Are you sure you want to logout?')) {
+                        localStorage.clear();
+                        window.location.href = 'index.html';
+                    }
+                });
+
+                console.log('Basic patient dashboard initialized');
+            } catch (error) {
+                console.error('Error initializing dashboard:', error);
+                showError('Failed to initialize dashboard: ' + error.message);
+            }
+        });
+
+        // Load scripts with error handling
+        function loadScript(src, callback) {
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = callback;
+            script.onerror = () => {
+                console.error('Failed to load script:', src);
+                showError(`Failed to load ${src}`);
+            };
+            document.head.appendChild(script);
+        }
+
+        // Load Firebase pharmacy network first
+        setTimeout(() => {
+            try {
+                loadScript('js/firebase-config-pharmacy.js', () => {
+                    console.log('Firebase pharmacy network loaded');
+                    // Fallback to local pharmacy network if Firebase fails
+                    loadScript('js/pharmacy-network.js', () => {
+                        console.log('Local pharmacy network loaded as fallback');
+                        // Then load medicine store
+                        loadScript('js/simple-medicine-store.js', () => {
+                            console.log('Simple medicine store loaded');
+                        // Load pharmacy map
+                        loadScript('js/pharmacy-map.js', () => {
+                            console.log('Pharmacy map loaded');
+                            // Load enhanced functionality in background
+                            loadScript('js/data-manager.js', () => {
+                                console.log('Data manager loaded');
+                                loadScript('js/notification-system.js', () => {
+                                    console.log('Notification system loaded');
+                                    loadScript('js/payment-system.js', () => {
+                                        console.log('Payment system loaded');
+                                        initializeAdvancedFeatures();
+                                    });
+                                });
+                            });
+                        });
+                    });
+                });
+                });
+            } catch (error) {
+                console.error('Error loading scripts:', error);
+                showError('Some features may not be available: ' + error.message);
+            }
+        }, 500);
+
+        function initializeAdvancedFeatures() {
+            try {
+                // Initialize systems
+                if (typeof notificationSystem !== 'undefined') {
+                    const userId = localStorage.getItem('currentUserId') || 'patient_001';
+                    notificationSystem.init(userId, 'patient');
+                    console.log('Notification system initialized');
+                }
+                
+                if (typeof paymentSystem !== 'undefined') {
+                    paymentSystem.init();
+                    console.log('Payment system initialized');
+                }
+                
+                if (typeof medicineStore !== 'undefined') {
+                    const mockUser = {
+                        uid: localStorage.getItem('currentUserId') || 'patient_001',
+                        displayName: localStorage.getItem('userName') || 'Patient User',
+                        email: localStorage.getItem('userEmail') || 'patient@example.com'
+                    };
+                    medicineStore.init(mockUser);
+                    console.log('Medicine store initialized');
+                }
+
+                console.log('All advanced features initialized successfully');
+            } catch (error) {
+                console.error('Error initializing advanced features:', error);
+                // Don't show error for advanced features, just log it
+            }
+        }
+    </script>
+</body>
+</html>

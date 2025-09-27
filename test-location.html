@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location Test - Sanjeevni</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #6c757d; cursor: not-allowed; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Location Detection Test</h1>
+        <p>This page will help you test and debug location detection for the Sanjeevni platform.</p>
+
+        <!-- Browser Info -->
+        <div class="test-section">
+            <h3>📱 Browser Information</h3>
+            <div id="browser-info"></div>
+        </div>
+
+        <!-- Security Info -->
+        <div class="test-section">
+            <h3>🔒 Security Status</h3>
+            <div id="security-info"></div>
+        </div>
+
+        <!-- Geolocation Support -->
+        <div class="test-section">
+            <h3>🎯 Geolocation Support</h3>
+            <div id="geolocation-info"></div>
+        </div>
+
+        <!-- Location Test -->
+        <div class="test-section">
+            <h3>📍 Location Detection Test</h3>
+            <button id="test-location-btn" onclick="testLocation()">Test Location Detection</button>
+            <button id="test-with-options-btn" onclick="testLocationWithOptions()">Test with Options</button>
+            <div id="location-results"></div>
+        </div>
+
+        <!-- Troubleshooting -->
+        <div class="test-section">
+            <h3>🛠️ Troubleshooting Steps</h3>
+            <div id="troubleshooting"></div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            checkBrowserInfo();
+            checkSecurityStatus();
+            checkGeolocationSupport();
+            showTroubleshooting();
+        });
+
+        function checkBrowserInfo() {
+            const info = document.getElementById('browser-info');
+            info.innerHTML = `
+                <div class="status info">
+                    <strong>Browser:</strong> ${navigator.userAgent}<br>
+                    <strong>Platform:</strong> ${navigator.platform}<br>
+                    <strong>Language:</strong> ${navigator.language}<br>
+                    <strong>Online:</strong> ${navigator.onLine ? 'Yes' : 'No'}
+                </div>
+            `;
+        }
+
+        function checkSecurityStatus() {
+            const info = document.getElementById('security-info');
+            const protocol = window.location.protocol;
+            const hostname = window.location.hostname;
+            const isSecure = protocol === 'https:' || hostname === 'localhost' || hostname === '127.0.0.1';
+            
+            info.innerHTML = `
+                <div class="status ${isSecure ? 'success' : 'error'}">
+                    <strong>Protocol:</strong> ${protocol}<br>
+                    <strong>Hostname:</strong> ${hostname}<br>
+                    <strong>Secure Context:</strong> ${isSecure ? 'Yes ✅' : 'No ❌'}<br>
+                    ${!isSecure ? '<strong>⚠️ Geolocation requires HTTPS or localhost!</strong>' : ''}
+                </div>
+            `;
+        }
+
+        function checkGeolocationSupport() {
+            const info = document.getElementById('geolocation-info');
+            const supported = 'geolocation' in navigator;
+            
+            info.innerHTML = `
+                <div class="status ${supported ? 'success' : 'error'}">
+                    <strong>Geolocation API:</strong> ${supported ? 'Supported ✅' : 'Not Supported ❌'}<br>
+                    ${supported ? '<strong>Ready for location detection</strong>' : '<strong>Your browser does not support geolocation</strong>'}
+                </div>
+            `;
+        }
+
+        function testLocation() {
+            const results = document.getElementById('location-results');
+            const btn = document.getElementById('test-location-btn');
+            
+            btn.disabled = true;
+            btn.textContent = 'Testing...';
+            
+            results.innerHTML = '<div class="status info">🔄 Requesting location...</div>';
+
+            if (!navigator.geolocation) {
+                results.innerHTML = '<div class="status error">❌ Geolocation not supported</div>';
+                btn.disabled = false;
+                btn.textContent = 'Test Location Detection';
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    // Success
+                    results.innerHTML = `
+                        <div class="status success">
+                            ✅ <strong>Location detected successfully!</strong><br>
+                            <strong>Latitude:</strong> ${position.coords.latitude}<br>
+                            <strong>Longitude:</strong> ${position.coords.longitude}<br>
+                            <strong>Accuracy:</strong> ${position.coords.accuracy} meters<br>
+                            <strong>Timestamp:</strong> ${new Date(position.timestamp).toLocaleString()}
+                        </div>
+                        <pre>${JSON.stringify(position.coords, null, 2)}</pre>
+                    `;
+                    btn.disabled = false;
+                    btn.textContent = 'Test Location Detection';
+                },
+                function(error) {
+                    // Error
+                    let errorMessage = '';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage = '🚫 User denied the request for Geolocation.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage = '📍 Location information is unavailable.';
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage = '⏰ The request to get user location timed out.';
+                            break;
+                        default:
+                            errorMessage = '❓ An unknown error occurred.';
+                            break;
+                    }
+                    
+                    results.innerHTML = `
+                        <div class="status error">
+                            ❌ <strong>Location detection failed</strong><br>
+                            <strong>Error:</strong> ${errorMessage}<br>
+                            <strong>Code:</strong> ${error.code}<br>
+                            <strong>Message:</strong> ${error.message}
+                        </div>
+                    `;
+                    btn.disabled = false;
+                    btn.textContent = 'Test Location Detection';
+                }
+            );
+        }
+
+        function testLocationWithOptions() {
+            const results = document.getElementById('location-results');
+            const btn = document.getElementById('test-with-options-btn');
+            
+            btn.disabled = true;
+            btn.textContent = 'Testing with Options...';
+            
+            results.innerHTML = '<div class="status info">🔄 Requesting location with custom options...</div>';
+
+            const options = {
+                enableHighAccuracy: false, // Use network location (faster)
+                timeout: 10000, // 10 second timeout
+                maximumAge: 300000 // Accept cached location up to 5 minutes old
+            };
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    results.innerHTML = `
+                        <div class="status success">
+                            ✅ <strong>Location detected with options!</strong><br>
+                            <strong>Latitude:</strong> ${position.coords.latitude}<br>
+                            <strong>Longitude:</strong> ${position.coords.longitude}<br>
+                            <strong>Accuracy:</strong> ${position.coords.accuracy} meters<br>
+                            <strong>Options used:</strong> Network location, 10s timeout, 5min cache
+                        </div>
+                    `;
+                    btn.disabled = false;
+                    btn.textContent = 'Test with Options';
+                },
+                function(error) {
+                    results.innerHTML = `
+                        <div class="status error">
+                            ❌ <strong>Failed with options</strong><br>
+                            <strong>Error:</strong> ${error.message}<br>
+                            <strong>Try the basic test or check troubleshooting steps</strong>
+                        </div>
+                    `;
+                    btn.disabled = false;
+                    btn.textContent = 'Test with Options';
+                },
+                options
+            );
+        }
+
+        function showTroubleshooting() {
+            const troubleshooting = document.getElementById('troubleshooting');
+            troubleshooting.innerHTML = `
+                <div class="status warning">
+                    <h4>Common Issues & Solutions:</h4>
+                    <ul>
+                        <li><strong>Permission Denied:</strong> Click the location icon in address bar and allow location access</li>
+                        <li><strong>HTTPS Required:</strong> Modern browsers require HTTPS for geolocation (localhost is OK for testing)</li>
+                        <li><strong>Browser Settings:</strong> Check if location is enabled in browser settings</li>
+                        <li><strong>System Settings:</strong> Ensure location services are enabled on your device</li>
+                        <li><strong>Firewall/Antivirus:</strong> Some security software blocks location requests</li>
+                        <li><strong>VPN/Proxy:</strong> These can interfere with location detection</li>
+                    </ul>
+                    
+                    <h4>Steps to Enable Location:</h4>
+                    <ol>
+                        <li>Look for location icon (🌍 or 📍) in your browser's address bar</li>
+                        <li>Click it and select "Allow" or "Always allow"</li>
+                        <li>Refresh the page and try again</li>
+                        <li>If no icon appears, check browser settings for location permissions</li>
+                    </ol>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

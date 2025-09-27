@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="dashboard.patient.title">Sanjeevni - Patient Dashboard</title>
+    <meta name="description" content="Patient health dashboard for Sanjeevni digital healthcare platform">
+    <link rel="stylesheet" href="css/patient-dashboard.css">
+    <link rel="stylesheet" href="css/notifications.css">
+    <link rel="stylesheet" href="css/payment.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    
+    <link rel="icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f3e5.png" type="image/png">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <!-- Logo -->
+            <div class="header-logo">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <div class="logo-text">
+                        <div class="logo-title" data-translate="dashboard.platform_name">Sanjeevni</div>
+                        <div class="logo-subtitle" data-translate="codeinbrains">Healthcare Platform</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="nav-menu">
+                <button class="nav-item active" data-section="overview">
+                    <i class="fas fa-home"></i>
+                    <span data-translate="dashboard.nav.overview">अवलोकन</span>
+                </button>
+                <button class="nav-item" data-section="appointments">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span data-translate="dashboard.nav.appointments">अपॉइंटमेंट</span>
+                </button>
+                <button class="nav-item" data-section="doctors">
+                    <i class="fas fa-user-md"></i>
+                    <span data-translate="dashboard.nav.doctors">डॉक्टर</span>
+                </button>
+                <button class="nav-item" data-section="prescriptions">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                    <span data-translate="dashboard.nav.prescriptions">दवाएं</span>
+                </button>
+                <button class="nav-item" data-section="medicine-store">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span data-translate="Medicine store">Medicine Store</span>
+                </button>
+                <button class="nav-item" data-section="reports">
+                    <i class="fas fa-file-medical"></i>
+                    <span data-translate="dashboard.nav.reports">रिपोर्ट</span>
+                </button>
+            </nav>
+            
+            <!-- User Menu -->
+            <div class="header-actions">
+                <!-- Language Selector -->
+                <div class="language-selector">
+                    <button class="language-btn" onclick="toggleLanguageDropdown()">
+                        <i class="fas fa-globe"></i>
+                        <span id="current-lang">English</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="language-dropdown" id="languageDropdown">
+                        <button class="language-option" onclick="handleLanguageChange('en')">English</button>
+                        <button class="language-option" onclick="handleLanguageChange('hi')">हिंदी</button>
+                        <button class="language-option" onclick="handleLanguageChange('pa')">ਪੰਜਾਬੀ</button>
+                    </div>
+                </div>
+                
+                <!-- Notifications -->
+                <button class="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+                
+                <!-- Medicine Cart -->
+                <button class="cart-btn" onclick="medicineStore.showCart()" title="Medicine Cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" style="display: none;">0</span>
+                </button>
+                
+                <!-- User Profile -->
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=Patient&background=2196F3&color=fff" alt="Profile" class="user-avatar">
+                    <div class="user-info">
+                        <div class="user-name" id="user-name" data-translate="dashboard.loading">लोड हो रहा है...</div>
+                        <div class="user-role" data-translate="dashboard.patient_role">मरीज़</div>
+                    </div>
+                    <div class="user-menu-dropdown">
+                        <button class="user-menu-item">
+                            <i class="fas fa-user"></i>
+                            <span data-translate="dashboard.profile">प्रोफाइल</span>
+                        </button>
+                        <button class="user-menu-item">
+                            <i class="fas fa-cog"></i>
+                            <span data-translate="dashboard.settings">सेटिंग्स</span>
+                        </button>
+                        <hr>
+                        <button class="user-menu-item logout-btn" id="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span data-translate="common.logout">लॉगआउट</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <button class="mobile-menu-btn" id="mobile-menu-btn">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="mobile-logo">
+            <i class="fas fa-heartbeat"></i>
+            <span data-translate="dashboard.platform_name">Sanjeevni</span>
+        </div>
+        <button class="notification-btn">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge">3</span>
+        </button>
+    </div>
+
+    <!-- Sidebar for Mobile -->
+    <aside class="mobile-sidebar" id="mobile-sidebar">
+        <div class="mobile-sidebar-header">
+            <div class="mobile-user-info">
+                <img src="https://ui-avatars.com/api/?name=Patient&background=2196F3&color=fff" alt="Profile" class="user-avatar">
+                <div>
+                    <div class="user-name" data-translate="dashboard.loading">लोड हो रहा है...</div>
+                    <div class="user-role" data-translate="dashboard.patient_role">मरीज़</div>
+                </div>
+            </div>
+        </div>
+        <nav class="mobile-nav-menu">
+            <button class="mobile-nav-item active" data-section="overview">
+                <i class="fas fa-home"></i>
+                <span data-translate="dashboard.nav.overview">अवलोकन</span>
+            </button>
+            <button class="mobile-nav-item" data-section="appointments">
+                <i class="fas fa-calendar-alt"></i>
+                <span data-translate="dashboard.nav.appointments">अपॉइंटमेंट</span>
+            </button>
+            <button class="mobile-nav-item" data-section="doctors">
+                <i class="fas fa-user-md"></i>
+                <span data-translate="dashboard.nav.doctors">डॉक्टर</span>
+            </button>
+            <button class="mobile-nav-item" data-section="prescriptions">
+                <i class="fas fa-prescription-bottle-alt"></i>
+                <span data-translate="dashboard.nav.prescriptions">दवाएं</span>
+            </button>
+            <button class="mobile-nav-item" data-section="medicine-store">
+                <i class="fas fa-shopping-cart"></i>
+                <span data-translate="dashboard.nav.medicine_store">Medicine Store</span>
+            </button>
+            <button class="mobile-nav-item" data-section="reports">
+                <i class="fas fa-file-medical"></i>
+                <span data-translate="dashboard.nav.reports">रिपोर्ट</span>
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Overview Section -->
+        <section id="overview" class="section active">
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h1 data-translate="dashboard.patient.welcome">Welcome to Your Health Dashboard</h1>
+                    <p data-translate="dashboard.patient.subtitle">Manage your health with Sanjeevni's comprehensive digital healthcare services</p>
+                </div>
+                <div class="welcome-actions">
+                    <button class="btn-primary" data-action="book-appointment">
+                        <i class="fas fa-calendar-plus"></i>
+                        <span data-translate="dashboard.book_appointment">अपॉइंटमेंट बुक करें</span>
+                    </button>
+                    <button class="btn-secondary" data-action="order-medicine">
+                        <i class="fas fa-pills"></i>
+                        <span data-translate="dashboard.order_medicine">Order Medicine</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">3</div>
+                        <div class="stat-label" data-translate="dashboard.stats.upcoming_appointments">आगामी अपॉइंटमेंट</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">2</div>
+                        <div class="stat-label" data-translate="dashboard.stats.active_prescriptions">सक्रिय दवाएं</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-medical"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">8</div>
+                        <div class="stat-label" data-translate="dashboard.stats.medical_reports">मेडिकल रिपोर्ट</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">5</div>
+                        <div class="stat-label" data-translate="dashboard.stats.doctors">डॉक्टर</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Cards -->
+            <div class="content-grid">
+                <!-- Recent Appointments -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-calendar-alt"></i>
+                            <span data-translate="dashboard.recent_appointments">हाल की अपॉइंटमेंट</span>
+                        </h3>
+                        <button class="view-all-btn" data-section="appointments" data-translate="common.view_all">सभी देखें</button>
+                    </div>
+                    <div class="card-content">
+                        <div class="appointment-item">
+                            <div class="appointment-date">
+                                <div class="date-number">22</div>
+                                <div class="date-month">Sep</div>
+                            </div>
+                            <div class="appointment-info">
+                                <div class="doctor-name">Dr. Divyasnh Kaundal</div>
+                                <div class="appointment-type" data-translate="dashboard.general_consultation">Gynologist</div>
+                                <div class="appointment-time">10:30 AM</div>
+                            </div>
+                            <div class="appointment-status confirmed" data-translate="dashboard.confirmed">confirm</div>
+                        </div>
+                        <div class="appointment-item">
+                            <div class="appointment-date">
+                                <div class="date-number">25</div>
+                                <div class="date-month">Sep</div>
+                            </div>
+                            <div class="appointment-info">
+                                <div class="doctor-name">Dr. Animesh </div>
+                                <div class="appointment-type" data-translate="dashboard.followup">Follow-up</div>
+                                <div class="appointment-time">2:00 PM</div>
+                            </div>
+                            <div class="appointment-status pending" data-translate="dashboard.pending">late</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Medications -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-pills"></i>
+                            <span data-translate="dashboard.current_medications">वर्तमान दवाएं</span>
+                        </h3>
+                        <button class="view-all-btn" data-section="prescriptions" data-translate="common.view_all">सभी देखें</button>
+                    </div>
+                    <div class="card-content">
+                        <div class="medication-item">
+                            <div class="medication-icon">
+                                <i class="fas fa-pills"></i>
+                            </div>
+                            <div class="medication-info">
+                                <div class="medication-name">Lisinopril 10mg</div>
+                                <div class="medication-dosage" data-translate="dashboard.once_daily_morning">दिन में एक बार, सुबह</div>
+                                <div class="medication-refills">2 refills left</div>
+                            </div>
+                            <button class="medication-action">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                        <div class="medication-item">
+                            <div class="medication-icon">
+                                <i class="fas fa-capsules"></i>
+                            </div>
+                            <div class="medication-info">
+                                <div class="medication-name">Vitamin D3 1000IU</div>
+                                <div class="medication-dosage" data-translate="dashboard.once_daily_food">दिन में एक बार भोजन के साथ</div>
+                                <div class="medication-refills">5 refills left</div>
+                            </div>
+                            <button class="medication-action">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3 data-translate="dashboard.quick_actions">त्वरित क्रियाएं</h3>
+                <div class="actions-grid">
+                    <button class="action-btn" data-action="book-appointment">
+                        <i class="fas fa-calendar-plus"></i>
+                        <span data-translate="dashboard.book_appointment">अपॉइंटमेंट बुक करें</span>
+                    </button>
+                    <button class="action-btn" data-action="video-call">
+                        <i class="fas fa-video"></i>
+                        <span data-translate="dashboard.video_consultation">वीडियो परामर्श</span>
+                    </button>
+                    <button class="action-btn" data-action="upload-report">
+                        <i class="fas fa-upload"></i>
+                        <span data-translate="dashboard.upload_report">रिपोर्ट अपलोड करें</span>
+                    </button>
+                    <button class="action-btn emergency" data-action="emergency">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span data-translate="dashboard.emergency">आपातकाल</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Other sections will be dynamically loaded -->
+        <section id="appointments" class="section">
+            <div class="section-header">
+                <h2 data-translate="dashboard.nav.appointments">अपॉइंटमेंट</h2>
+                <p data-translate="dashboard.manage_appointments">अपनी अपॉइंटमेंट देखें और प्रबंधित करें</p>
+            </div>
+            <div class="section-content">
+                <div class="empty-state">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3 data-translate="dashboard.appointments_coming_soon">अपॉइंटमेंट सेक्शन जल्द आ रहा है</h3>
+                    <p data-translate="dashboard.feature_development">यह फीचर विकसित हो रहा है</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="doctors" class="section">
+            <div class="section-header">
+                <h2 data-translate="dashboard.nav.doctors">डॉक्टर</h2>
+                <p data-translate="dashboard.find_doctors">योग्य डॉक्टर खोजें और उनसे संपर्क करें</p>
+            </div>
+            <div class="section-content">
+                <div class="empty-state">
+                    <i class="fas fa-user-md"></i>
+                    <h3 data-translate="dashboard.doctors_coming_soon">डॉक्टर सेक्शन जल्द आ रहा है</h3>
+                    <p data-translate="dashboard.feature_development">यह फीचर विकसित हो रहा है</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="prescriptions" class="section">
+            <div class="section-header">
+                <h2 data-translate="dashboard.nav.prescriptions">दवाएं</h2>
+                <p data-translate="dashboard.manage_prescriptions">अपनी दवाओं और नुस्खों का प्रबंधन करें</p>
+            </div>
+            <div class="section-content">
+                <div class="empty-state">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                    <h3 data-translate="dashboard.prescriptions_coming_soon">दवाएं सेक्शन जल्द आ रहा है</h3>
+                    <p data-translate="dashboard.feature_development">यह फीचर विकसित हो रहा है</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Medicine Store Section -->
+        <section id="medicine-store" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-shopping-cart"></i> Medicine Store</h2>
+                <p>Order medicines from nearby pharmacies with home delivery</p>
+            </div>
+            <div class="section-content">
+                <!-- Search and Filters -->
+                <div class="medicine-search-bar">
+                    <div class="search-container">
+                        <input type="text" id="medicine-search-input" placeholder="Search medicines, brands, or health conditions..." autocomplete="off">
+                        <button class="search-btn" onclick="searchMedicines()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="prescription">Prescription</button>
+                        <button class="filter-btn" data-filter="otc">Over the Counter</button>
+                        <button class="filter-btn" data-filter="wellness">Wellness</button>
+                    </div>
+                </div>
+
+                <!-- Category Cards -->
+                <div class="category-section">
+                    <h3>Shop by Category</h3>
+                    <div class="category-grid">
+                        <div class="category-card" onclick="filterByCategory('pain-relief')">
+                            <div class="category-icon">
+                                <i class="fas fa-hand-holding-medical"></i>
+                            </div>
+                            <h4>Pain Relief</h4>
+                            <p>Headaches, body pain, fever</p>
+                        </div>
+                        <div class="category-card" onclick="filterByCategory('vitamins')">
+                            <div class="category-icon">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <h4>Vitamins</h4>
+                            <p>Daily supplements, immunity</p>
+                        </div>
+                        <div class="category-card" onclick="filterByCategory('diabetes')">
+                            <div class="category-icon">
+                                <i class="fas fa-syringe"></i>
+                            </div>
+                            <h4>Diabetes Care</h4>
+                            <p>Blood sugar management</p>
+                        </div>
+                        <div class="category-card" onclick="filterByCategory('cardiac')">
+                            <div class="category-icon">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                            <h4>Heart Care</h4>
+                            <p>Blood pressure, cholesterol</p>
+                        </div>
+                        <div class="category-card" onclick="filterByCategory('antibiotics')">
+                            <div class="category-icon">
+                                <i class="fas fa-shield-virus"></i>
+                            </div>
+                            <h4>Antibiotics</h4>
+                            <p>Infection treatment</p>
+                        </div>
+                        <div class="category-card" onclick="filterByCategory('wellness')">
+                            <div class="category-icon">
+                                <i class="fas fa-spa"></i>
+                            </div>
+                            <h4>Wellness</h4>
+                            <p>Skincare, haircare</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Popular Medicines -->
+                <div class="popular-medicines-section">
+                    <h3><i class="fas fa-fire"></i> Popular Medicines</h3>
+                    <div id="popular-medicines-grid" class="medicines-grid">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Location Search Bar -->
+                <div class="location-search-section">
+                    <div class="location-search-header">
+                        <h3><i class="fas fa-map-marker-alt"></i> Find Pharmacies Near You</h3>
+                        <div class="current-location-info">
+                            <i class="fas fa-location-arrow"></i>
+                            <span id="current-location-text">Detecting your location...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="location-search-controls">
+                        <div class="location-input-group">
+                            <div class="location-input-container">
+                                <input type="text" id="location-search-input" placeholder="Enter your address or location..." autocomplete="off">
+                                <button class="location-search-btn" onclick="MedicineStore.searchLocation()">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                                <button class="current-location-btn" onclick="MedicineStore.useCurrentLocation()" title="Use current location">
+                                    <i class="fas fa-crosshairs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="distance-controls">
+                            <div class="distance-selector">
+                                <label for="search-radius">Search within:</label>
+                                <select id="search-radius" onchange="MedicineStore.updateSearchRadius(this.value)">
+                                    <option value="5" selected>5 km (FREE for ₹200+ orders)</option>
+                                    <option value="10">10 km (₹40 delivery)</option>
+                                    <option value="15">15 km (₹60 delivery)</option>
+                                    <option value="20">20 km (₹80 delivery)</option>
+                                    <option value="30">30 km (₹120 delivery)</option>
+                                    <option value="35">35 km (₹140 delivery)</option>
+                                    <option value="50">50 km (₹200 delivery)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="delivery-info">
+                                <div class="delivery-rate">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span>Delivery: ₹4/km (FREE for ₹200+ orders within 5km)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="pharmacy-search-results" id="pharmacy-search-results">
+                        <div class="search-summary">
+                            <span id="pharmacy-count-text">Searching for pharmacies...</span>
+                            <button class="expand-search-btn" id="expand-search-btn" onclick="MedicineStore.expandSearch()" style="display: none;">
+                                <i class="fas fa-expand-arrows-alt"></i>
+                                Can't find medicine? Search up to 50km
+                            </button>
+                        </div>
+                        
+                        <!-- Interactive Map -->
+                        <div class="map-container" id="map-container">
+                            <div class="map-header">
+                                <h4><i class="fas fa-map-marked-alt"></i> Pharmacy Locations</h4>
+                                <div class="map-controls">
+                                    <button class="map-toggle-btn" id="map-toggle-btn" onclick="MedicineStore.toggleMap()">
+                                        <i class="fas fa-map"></i> <span id="map-toggle-text">Show Map</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="map-wrapper" id="map-wrapper" style="display: none;">
+                                <div id="pharmacy-map" class="pharmacy-map"></div>
+                                <div class="map-legend">
+                                    <div class="legend-item">
+                                        <span class="legend-color" style="background: #2196F3;"></span>
+                                        <span>Your Location</span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <span class="legend-color" style="background: rgba(33, 150, 243, 0.2); border: 2px solid #2196F3;"></span>
+                                        <span>Delivery Area (<span id="map-radius-text">5km</span>)</span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <span class="legend-color" style="background: #4CAF50;"></span>
+                                        <span>Open Pharmacy</span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <span class="legend-color" style="background: #F44336;"></span>
+                                        <span>Closed Pharmacy</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nearby Pharmacies -->
+                <div class="nearby-pharmacies-section">
+                    <div class="section-header-inline">
+                        <h3><i class="fas fa-map-marker-alt"></i> Nearby Pharmacies</h3>
+                        <div class="location-info">
+                            <i class="fas fa-location-arrow"></i>
+                            <span id="user-location-display">Detecting location...</span>
+                        </div>
+                    </div>
+                    <div id="nearby-pharmacies-grid" class="pharmacies-grid">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Active Orders -->
+                <div class="active-orders-section">
+                    <div class="section-header-inline">
+                        <h3><i class="fas fa-box"></i> Your Orders</h3>
+                        <button class="btn-link" onclick="viewAllOrders()">View All Orders</button>
+                    </div>
+                    <div id="active-orders-grid" class="orders-grid">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Health Tips -->
+                <div class="health-tips-section">
+                    <h3><i class="fas fa-lightbulb"></i> Health Tips</h3>
+                    <div class="tips-grid">
+                        <div class="tip-card">
+                            <div class="tip-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h4>Take Medicine on Time</h4>
+                            <p>Set reminders to take your prescribed medicines at the right time for better health outcomes.</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-icon">
+                                <i class="fas fa-thermometer"></i>
+                            </div>
+                            <h4>Store Medicines Properly</h4>
+                            <p>Keep medicines in a cool, dry place away from direct sunlight to maintain their effectiveness.</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <h4>Check Expiry Dates</h4>
+                            <p>Always check medicine expiry dates before consumption and dispose of expired medicines safely.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="reports" class="section">
+            <div class="section-header">
+                <h2 data-translate="dashboard.nav.reports">रिपोर्ट</h2>
+                <p data-translate="dashboard.view_reports">अपनी मेडिकल रिपोर्ट देखें और डाउनलोड करें</p>
+            </div>
+            <div class="section-content">
+                <div class="empty-state">
+                    <i class="fas fa-file-medical"></i>
+                    <h3 data-translate="dashboard.reports_coming_soon">रिपोर्ट सेक्शन जल्द आ रहा है</h3>
+                    <p data-translate="dashboard.feature_development">यह फीचर विकसित हो रहा है</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <div class="footer-logo-text">
+                        <div class="footer-logo-title">Sanjeevni</div>
+                        <div class="footer-logo-subtitle">Healthcare Platform</div>
+                    </div>
+                </div>
+                <p class="footer-description">Comprehensive digital healthcare platform providing telemedicine services and medicine delivery for better health outcomes.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="#overview" onclick="switchSection('overview')">Dashboard</a></li>
+                    <li><a href="#appointments" onclick="switchSection('appointments')">Appointments</a></li>
+                    <li><a href="#medicine-store" onclick="switchSection('medicine-store')">Medicine Store</a></li>
+                    <li><a href="#prescriptions" onclick="switchSection('prescriptions')">Prescriptions</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Services</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Online Consultation</a></li>
+                    <li><a href="#">Medicine Delivery</a></li>
+                    <li><a href="#">Health Records</a></li>
+                    <li><a href="#">Lab Tests</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <div class="footer-contact">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span>+91 98765-43210</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>support@sanjeevni.com</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Sanjeevni Healthcare Services</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <div class="footer-container">
+                <div class="footer-bottom-content">
+                    <p>&copy; 2024 Sanjeevni Healthcare Platform. All rights reserved.</p>
+                    <div class="footer-links-bottom">
+                        <a href="#">Privacy Policy</a>
+                        <a href="#">Terms of Service</a>
+                        <a href="#">Help</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-cart"></i> Your Cart</h3>
+            <button class="cart-close-btn" onclick="toggleCart()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="cart-content">
+            <div id="cart-items" class="cart-items">
+                <!-- Cart items will be populated here -->
+            </div>
+            <div class="cart-summary" id="cart-summary" style="display: none;">
+                <div class="cart-total">
+                    <div class="total-row">
+                        <span>Subtotal:</span>
+                        <span id="cart-subtotal">₹0</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Delivery:</span>
+                        <span id="cart-delivery">₹25</span>
+                    </div>
+                    <div class="total-row total-final">
+                        <span>Total:</span>
+                        <span id="cart-total">₹25</span>
+                    </div>
+                </div>
+                <div class="cart-actions">
+                    <button class="btn-primary" onclick="proceedToCheckout()">
+                        <i class="fas fa-credit-card"></i> Proceed to Checkout
+                    </button>
+                    <button class="btn-outline" onclick="clearCart()">
+                        <i class="fas fa-trash"></i> Clear Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Floating Button -->
+    <div class="cart-float-btn" id="cart-float-btn" onclick="toggleCart()" style="display: none;">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-count" id="cart-count">0</span>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal-overlay" id="checkout-modal" style="display: none;">
+        <div class="modal-content checkout-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-credit-card"></i> Checkout</h2>
+                <button class="modal-close" onclick="closeCheckoutModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="checkout-content">
+                <div class="checkout-section">
+                    <h3><i class="fas fa-map-marker-alt"></i> Delivery Address</h3>
+                    <div class="address-card active">
+                        <div class="address-header">
+                            <span class="address-type">Home</span>
+                            <span class="default-badge">Default</span>
+                        </div>
+                        <div class="address-details">
+                            <p>123 Main Street, Sector 22</p>
+                            <p>Chandigarh, Punjab - 160022</p>
+                            <p>Phone: +91 9876543210</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="checkout-section">
+                    <h3><i class="fas fa-store"></i> Selected Pharmacy</h3>
+                    <div class="pharmacy-card selected">
+                        <div class="pharmacy-info">
+                            <h4 id="selected-pharmacy-name">Apollo Pharmacy</h4>
+                            <p id="selected-pharmacy-address">Sector 22, Chandigarh</p>
+                            <p id="selected-pharmacy-time">Delivery: 15-20 mins</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="checkout-section">
+                    <h3><i class="fas fa-list"></i> Order Summary</h3>
+                    <div id="checkout-items" class="checkout-items">
+                        <!-- Checkout items will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="checkout-section">
+                    <h3><i class="fas fa-credit-card"></i> Payment Method</h3>
+                    <div class="payment-methods">
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="cod" checked>
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Cash on Delivery</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="online">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Pay Online</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="checkout-footer">
+                <div class="checkout-total">
+                    <span>Total: <span id="checkout-total">₹0</span></span>
+                </div>
+                <div class="checkout-actions">
+                    <button class="btn-secondary" onclick="closeCheckoutModal()">Cancel</button>
+                    <button class="btn-primary" onclick="placeOrder()">
+                        <i class="fas fa-check"></i> Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Leaflet Map JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <script src="js/translations.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script src="js/notification-system.js"></script>
+    <script src="js/payment-system.js"></script>
+    <script src="js/medicine-store.js"></script>
+    <script src="js/patient-dashboard.js"></script>
+    <script>
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTranslations();
+            
+            // Initialize notification system for patient
+            if (typeof notificationSystem !== 'undefined') {
+                const userId = localStorage.getItem('currentUserId') || 'patient_001';
+                notificationSystem.init(userId, 'patient');
+            }
+            
+            // Initialize payment system
+            if (typeof paymentSystem !== 'undefined') {
+                paymentSystem.init();
+            }
+        });
+        
+        // Language dropdown functionality
+        function toggleLanguageDropdown() {
+            const dropdown = document.getElementById('languageDropdown');
+            dropdown.classList.toggle('show');
+        }
+        
+        // Language change handler
+        function handleLanguageChange(lang) {
+            if (typeof changeLanguage === 'function') {
+                changeLanguage(lang);
+                // Close dropdown
+                const dropdown = document.getElementById('languageDropdown');
+                dropdown.classList.remove('show');
+            }
+        }
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const selector = document.querySelector('.language-selector');
+            const dropdown = document.getElementById('languageDropdown');
+            
+            if (selector && !selector.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+        
+        // Make language change function global
+        window.handleLanguageChange = handleLanguageChange;
+    </script>
+</body>
+</html>

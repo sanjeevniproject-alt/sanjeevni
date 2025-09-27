@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="dashboard.pharmacist.title">Pharmacist Dashboard - Sanjeevni Telemedicine Portal</title>
+    <meta name="description" content="Pharmacist dashboard for Sanjeevni digital healthcare platform">
+    <link rel="stylesheet" href="css/pharmacist-dashboard.css">
+    <link rel="stylesheet" href="css/notifications.css">
+    <link rel="stylesheet" href="css/payment.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f3e5.png" type="image/png">
+    <script type="module" src="js/firebase-config-pharmacy.js"></script>
+    <script src="js/pharmacy-network.js"></script>
+    <script src="js/pharmacist-management-firebase.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="header-logo">
+                <div class="logo">
+                    <i class="fas fa-pills"></i>
+                    <div class="logo-text">
+                        <div class="logo-title">Sanjeevni</div>
+                        <div class="logo-subtitle">Pharmacist Portal</div>
+                    </div>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-home"></i>
+                    Dashboard
+                </button>
+                <button class="nav-item" data-section="inventory">
+                    <i class="fas fa-boxes"></i>
+                    Inventory
+                </button>
+                <button class="nav-item" data-section="orders">
+                    <i class="fas fa-shopping-bag"></i>
+                    Orders
+                </button>
+                <button class="nav-item" data-section="prescriptions">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                    Prescriptions
+                </button>
+                <button class="nav-item" data-section="suppliers">
+                    <i class="fas fa-truck"></i>
+                    Suppliers
+                </button>
+                <button class="nav-item" data-section="reports">
+                    <i class="fas fa-chart-bar"></i>
+                    Reports
+                </button>
+            </nav>
+            <div class="header-actions">
+                <button class="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">5</span>
+                </button>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=Pharmacist&background=2196F3&color=fff" alt="Pharmacist" class="user-avatar" id="user-avatar">
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">Loading...</div>
+                        <div class="user-role">Pharmacist</div>
+                    </div>
+                    <div class="user-menu-dropdown">
+                        <button class="user-menu-item">
+                            <i class="fas fa-user"></i>
+                            Profile
+                        </button>
+                        <button class="user-menu-item">
+                            <i class="fas fa-cog"></i>
+                            Settings
+                        </button>
+                        <hr>
+                        <button class="user-menu-item logout-btn" id="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <button class="mobile-menu-btn" id="mobile-menu-btn">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="mobile-logo">
+            <i class="fas fa-pills"></i>
+            <span>Sanjeevni</span>
+        </div>
+        <div class="mobile-user-avatar">
+            <img src="https://ui-avatars.com/api/?name=Pharmacist&background=2196F3&color=fff" alt="Pharmacist" class="user-avatar">
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar -->
+    <div class="mobile-sidebar" id="mobile-sidebar">
+        <div class="mobile-sidebar-header">
+            <div class="mobile-user-info">
+                <img src="https://ui-avatars.com/api/?name=Pharmacist&background=2196F3&color=fff" alt="Pharmacist" class="user-avatar">
+                <div class="user-info">
+                    <div class="user-name" id="mobile-user-name">Loading...</div>
+                    <div class="user-role">Pharmacist</div>
+                </div>
+            </div>
+        </div>
+        <div class="mobile-nav-menu">
+            <button class="mobile-nav-item active" data-section="dashboard">
+                <i class="fas fa-home"></i>
+                Dashboard
+            </button>
+            <button class="mobile-nav-item" data-section="inventory">
+                <i class="fas fa-boxes"></i>
+                Inventory
+            </button>
+            <button class="mobile-nav-item" data-section="prescriptions">
+                <i class="fas fa-prescription-bottle-alt"></i>
+                Prescriptions
+            </button>
+            <button class="mobile-nav-item" data-section="suppliers">
+                <i class="fas fa-truck"></i>
+                Suppliers
+            </button>
+            <button class="mobile-nav-item" data-section="reports">
+                <i class="fas fa-chart-bar"></i>
+                Reports
+            </button>
+            <hr>
+            <button class="mobile-nav-item logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h1>Welcome to Your Pharmacy Dashboard</h1>
+                    <p>Manage your medicine inventory and track stock levels through Sanjeevni platform</p>
+                </div>
+                <button class="btn-primary" data-action="add-medicine">
+                    <i class="fas fa-plus"></i>
+                    Add New Medicine
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="total-medicines">0</div>
+                        <div class="stat-label">Total Medicines</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="low-stock-count">0</div>
+                        <div class="stat-label">Low Stock Items</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-times"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="expired-count">0</div>
+                        <div class="stat-label">Expired Items</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="pending-orders-count">0</div>
+                        <div class="stat-label">Pending Orders</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="total-value">₹0</div>
+                        <div class="stat-label">Total Stock Value</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Low Stock Alert</h3>
+                        <button class="view-all-btn" data-section="inventory">View All</button>
+                    </div>
+                    <div class="card-content">
+                        <div class="stock-list" id="low-stock-list">
+                            <div class="stock-item">
+                                <div class="medicine-icon">
+                                    <i class="fas fa-pills"></i>
+                                </div>
+                                <div class="medicine-details">
+                                    <h4>Paracetamol 500mg</h4>
+                                    <p>Only 15 units left</p>
+                                    <span class="stock-level low">Low Stock</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-shopping-bag"></i> Recent Orders</h3>
+                        <button class="view-all-btn" data-section="orders">View All</button>
+                    </div>
+                    <div class="card-content">
+                        <div class="orders-list" id="recent-orders-list">
+                            <div class="loading-text">Loading recent orders...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-calendar-times"></i> Expiring Soon</h3>
+                        <button class="view-all-btn" data-section="inventory">View All</button>
+                    </div>
+                    <div class="card-content">
+                        <div class="expiry-list" id="expiring-soon-list">
+                            <div class="expiry-item">
+                                <div class="medicine-icon">
+                                    <i class="fas fa-capsules"></i>
+                                </div>
+                                <div class="medicine-details">
+                                    <h4>Amoxicillin 250mg</h4>
+                                    <p>Expires on Dec 30, 2024</p>
+                                    <span class="expiry-status warning">Expiring Soon</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <div class="actions-grid">
+                    <button class="action-btn" data-action="add-medicine">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Add Medicine</span>
+                    </button>
+                    <button class="action-btn" data-action="update-stock">
+                        <i class="fas fa-edit"></i>
+                        <span>Update Stock</span>
+                    </button>
+                    <button class="action-btn" data-action="generate-report">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Generate Report</span>
+                    </button>
+                    <button class="action-btn" data-action="check-expiry">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Check Expiry</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Inventory Section -->
+        <section id="inventory" class="section">
+            <div class="section-header">
+                <h1>Medicine Inventory</h1>
+                <div class="header-actions">
+                    <input type="text" placeholder="Search medicines..." class="search-input" id="medicine-search">
+                    <button class="btn-primary" id="add-medicine-btn" data-action="add-medicine">
+                        <i class="fas fa-plus"></i>
+                        Add Medicine
+                    </button>
+                </div>
+            </div>
+
+            <div class="inventory-filters">
+                <select class="filter-select" id="category-filter">
+                    <option value="">All Categories</option>
+                    <option value="antibiotics">Antibiotics</option>
+                    <option value="painkillers">Painkillers</option>
+                    <option value="vitamins">Vitamins</option>
+                    <option value="supplements">Supplements</option>
+                    <option value="prescription">Prescription</option>
+                </select>
+                <select class="filter-select" id="stock-filter">
+                    <option value="">All Stock Levels</option>
+                    <option value="in-stock">In Stock</option>
+                    <option value="low-stock">Low Stock</option>
+                    <option value="out-of-stock">Out of Stock</option>
+                </select>
+                <select class="filter-select" id="expiry-filter">
+                    <option value="">All Items</option>
+                    <option value="expiring-soon">Expiring Soon</option>
+                    <option value="expired">Expired</option>
+                </select>
+            </div>
+
+            <div class="inventory-container">
+                <div class="inventory-table">
+                    <table id="medicines-table">
+                        <thead>
+                            <tr>
+                                <th>Medicine Name</th>
+                                <th>Category</th>
+                                <th>Stock Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medicines-tbody">
+                            <!-- Dynamic content will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Orders Section -->
+        <section id="orders" class="section">
+            <div class="section-header">
+                <h1>Order Management</h1>
+                <div class="header-actions">
+                    <select class="filter-select" id="order-status-filter">
+                        <option value="">All Orders</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="preparing">Preparing</option>
+                        <option value="ready">Ready</option>
+                        <option value="delivered">Delivered</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="orders-container">
+                <div class="orders-grid" id="orders-grid">
+                    <!-- Orders will be loaded here by JavaScript -->
+                    <div class="loading-orders">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading orders...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prescriptions Section -->
+        <section id="prescriptions" class="section">
+            <div class="section-header">
+                <h1>Prescription Management</h1>
+                <button class="btn-primary">
+                    <i class="fas fa-prescription"></i>
+                    Process New Prescription
+                </button>
+            </div>
+
+            <div class="prescriptions-container">
+                <div class="empty-state">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                    <h3>Prescription Management Coming Soon</h3>
+                    <p>This feature is under development</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Suppliers Section -->
+        <section id="suppliers" class="section">
+            <div class="section-header">
+                <h1>Supplier Management</h1>
+                <button class="btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Add Supplier
+                </button>
+            </div>
+
+            <div class="suppliers-container">
+                <div class="empty-state">
+                    <i class="fas fa-truck"></i>
+                    <h3>Supplier Management Coming Soon</h3>
+                    <p>This feature is under development</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section">
+            <div class="section-header">
+                <h1>Reports & Analytics</h1>
+                <button class="btn-primary" id="generate-report-btn">
+                    <i class="fas fa-download"></i>
+                    Generate Report
+                </button>
+            </div>
+
+            <div class="reports-container">
+                <div class="empty-state">
+                    <i class="fas fa-chart-bar"></i>
+                    <h3>Reports & Analytics Coming Soon</h3>
+                    <p>This feature is under development</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add/Edit Medicine Modal -->
+    <div id="medicine-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Add New Medicine</h2>
+                <button class="close-btn" id="close-medicine-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="medicine-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="medicine-name">Medicine Name *</label>
+                            <input type="text" id="medicine-name" required placeholder="Enter medicine name">
+                        </div>
+                        <div class="form-group">
+                            <label for="medicine-category">Category *</label>
+                            <select id="medicine-category" required>
+                                <option value="">Select Category</option>
+                                <option value="antibiotics">Antibiotics</option>
+                                <option value="painkillers">Painkillers</option>
+                                <option value="vitamins">Vitamins</option>
+                                <option value="supplements">Supplements</option>
+                                <option value="prescription">Prescription</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="medicine-quantity">Stock Quantity *</label>
+                            <input type="number" id="medicine-quantity" min="0" required placeholder="Enter quantity">
+                        </div>
+                        <div class="form-group">
+                            <label for="medicine-price">Unit Price (₹) *</label>
+                            <input type="number" id="medicine-price" min="0" step="0.01" required placeholder="Enter price">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="medicine-expiry">Expiry Date *</label>
+                            <input type="date" id="medicine-expiry" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="medicine-supplier">Supplier</label>
+                            <input type="text" id="medicine-supplier" placeholder="Enter supplier name">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="medicine-description">Description</label>
+                        <textarea id="medicine-description" rows="3" placeholder="Enter medicine description or notes"></textarea>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-secondary cancel-btn">Cancel</button>
+                        <button type="submit" class="btn-primary" id="save-medicine-btn">Save Medicine</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="js/firebase-config.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script src="js/notification-system.js"></script>
+    <script src="js/payment-system.js"></script>
+    <script src="js/pharmacist-orders.js"></script>
+    <script type="module" src="js/pharmacist-dashboard.js"></script>
+</body>
+</html>

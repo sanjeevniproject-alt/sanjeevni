@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Workflow Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            border: 1px solid #ddd;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .test-section h2 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .test-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+        }
+        .btn-primary { background: #007bff; }
+        .btn-success { background: #28a745; }
+        .btn-warning { background: #ffc107; color: #000; }
+        .btn-danger { background: #dc3545; }
+        .results {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            white-space: pre-wrap;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 2px;
+            display: inline-block;
+        }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-confirmed { background: #d4edda; color: #155724; }
+        .status-preparing { background: #cce6ff; color: #0066cc; }
+        .status-ready { background: #e6f3ff; color: #0080ff; }
+    </style>
+    <script src="js/pharmacy-network.js"></script>
+</head>
+<body>
+    <h1>🏥 Sanjeevni Order Workflow Test</h1>
+    <p>This page tests the complete order workflow from patient placing an order to pharmacist managing it.</p>
+
+    <div class="test-section">
+        <h2>📋 System Status</h2>
+        <div class="test-buttons">
+            <button class="test-btn btn-primary" onclick="initializeSystem()">Initialize System</button>
+            <button class="test-btn btn-primary" onclick="checkSystemStatus()">Check Status</button>
+            <button class="test-btn btn-warning" onclick="clearAllData()">Clear All Data</button>
+        </div>
+        <div id="system-results" class="results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🏪 Pharmacy Setup</h2>
+        <div class="test-buttons">
+            <button class="test-btn btn-primary" onclick="setupPharmacies()">Setup Test Pharmacies</button>
+            <button class="test-btn btn-primary" onclick="addMedicines()">Add Medicines</button>
+            <button class="test-btn btn-primary" onclick="listPharmacies()">List Pharmacies</button>
+        </div>
+        <div id="pharmacy-results" class="results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🛒 Patient Order Simulation</h2>
+        <div class="test-buttons">
+            <button class="test-btn btn-success" onclick="placeTestOrder()">Place Test Order</button>
+            <button class="test-btn btn-primary" onclick="listAllOrders()">List All Orders</button>
+            <button class="test-btn btn-primary" onclick="getPatientOrders()">Get Patient Orders</button>
+        </div>
+        <div id="order-results" class="results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>💊 Pharmacist Order Management</h2>
+        <div class="test-buttons">
+            <button class="test-btn btn-primary" onclick="getPharmacistOrders()">Get Pharmacist Orders</button>
+            <button class="test-btn btn-warning" onclick="confirmOrder()">Confirm Order</button>
+            <button class="test-btn btn-warning" onclick="startPreparing()">Start Preparing</button>
+            <button class="test-btn btn-success" onclick="markReady()">Mark Ready</button>
+        </div>
+        <div id="pharmacist-results" class="results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🚚 Delivery Management</h2>
+        <div class="test-buttons">
+            <button class="test-btn btn-primary" onclick="getAvailableDeliveries()">Get Available Deliveries</button>
+            <button class="test-btn btn-success" onclick="assignDelivery()">Assign Delivery</button>
+            <button class="test-btn btn-warning" onclick="simulateDelivery()">Simulate Complete Delivery</button>
+        </div>
+        <div id="delivery-results" class="results"></div>
+    </div>
+
+    <script>
+        let currentOrderId = null;
+        let currentPharmacyId = 'pharmacy_001';
+        let currentPatientId = 'patient_001';
+
+        function log(elementId, message) {
+            const element = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            element.textContent = `[${timestamp}] ${message}\n` + element.textContent;
+        }
+
+        function initializeSystem() {
+            try {
+                if (typeof pharmacyNetwork !== 'undefined') {
+                    log('system-results', '✅ Pharmacy Network loaded successfully');
+                    log('system-results', `📊 Network has ${pharmacyNetwork.pharmacies.size} pharmacies and ${pharmacyNetwork.orders.size} orders`);
+                } else {
+                    log('system-results', '❌ Pharmacy Network not loaded');
+                }
+            } catch (error) {
+                log('system-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function checkSystemStatus() {
+            try {
+                const pharmacyCount = pharmacyNetwork.pharmacies.size;
+                const medicineCount = Array.from(pharmacyNetwork.pharmacies.values())
+                    .reduce((total, p) => total + p.medicines.length, 0);
+                const orderCount = pharmacyNetwork.orders.size;
+                
+                log('system-results', `📊 System Status:
+                - ${pharmacyCount} pharmacies registered
+                - ${medicineCount} medicines available
+                - ${orderCount} total orders`);
+            } catch (error) {
+                log('system-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function setupPharmacies() {
+            try {
+                // Setup is already done in pharmacy-network.js
+                const pharmacies = Array.from(pharmacyNetwork.pharmacies.values());
+                log('pharmacy-results', `✅ Pharmacies available:
+${pharmacies.map(p => `- ${p.name} (${p.id}) - ${p.address}`).join('\n')}`);
+            } catch (error) {
+                log('pharmacy-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function addMedicines() {
+            try {
+                const pharmacy = pharmacyNetwork.getPharmacyById(currentPharmacyId);
+                if (pharmacy) {
+                    log('pharmacy-results', `✅ ${pharmacy.name} has ${pharmacy.medicines.length} medicines available`);
+                    
+                    const sampleMedicines = pharmacy.medicines.slice(0, 5);
+                    log('pharmacy-results', `📋 Sample medicines:
+${sampleMedicines.map(m => `- ${m.name} (₹${m.price}) - Stock: ${m.stock}`).join('\n')}`);
+                } else {
+                    log('pharmacy-results', `❌ Pharmacy ${currentPharmacyId} not found`);
+                }
+            } catch (error) {
+                log('pharmacy-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function listPharmacies() {
+            try {
+                const pharmacies = pharmacyNetwork.getAllPharmacies();
+                log('pharmacy-results', `📋 All Pharmacies (${pharmacies.length}):
+${pharmacies.map(p => `- ${p.name} (${p.id})\n  📍 ${p.address}\n  📞 ${p.phone}\n  💊 ${p.medicines.length} medicines`).join('\n\n')}`);
+            } catch (error) {
+                log('pharmacy-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function placeTestOrder() {
+            try {
+                const pharmacy = pharmacyNetwork.getPharmacyById(currentPharmacyId);
+                if (!pharmacy || pharmacy.medicines.length === 0) {
+                    log('order-results', '❌ No pharmacy or medicines available');
+                    return;
+                }
+
+                // Select first 2 available medicines
+                const selectedMedicines = pharmacy.medicines.slice(0, 2).map(med => ({
+                    medicineId: med.id,
+                    name: med.name,
+                    price: med.price,
+                    quantity: Math.floor(Math.random() * 3) + 1 // 1-3 quantity
+                }));
+
+                const orderData = {
+                    patientId: currentPatientId,
+                    patientName: 'John Doe',
+                    patientPhone: '+91-9876543210',
+                    patientAddress: '123 Test Street, Mumbai, India',
+                    pharmacyId: currentPharmacyId,
+                    items: selectedMedicines,
+                    paymentMethod: 'online',
+                    deliveryType: 'home'
+                };
+
+                const order = pharmacyNetwork.createOrder(orderData);
+                currentOrderId = order.id;
+
+                log('order-results', `✅ Order placed successfully!
+🆔 Order ID: ${order.id}
+👤 Patient: ${order.patientName}
+🏪 Pharmacy: ${pharmacy.name}
+📦 Items: ${order.items.length}
+💰 Total: ₹${order.total}
+📊 Status: ${order.status.toUpperCase()}`);
+
+            } catch (error) {
+                log('order-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function listAllOrders() {
+            try {
+                const allOrders = Array.from(pharmacyNetwork.orders.values());
+                if (allOrders.length === 0) {
+                    log('order-results', '📭 No orders found');
+                    return;
+                }
+
+                log('order-results', `📋 All Orders (${allOrders.length}):
+${allOrders.map(order => `- Order #${order.id.slice(-8)} | ${order.patientName} | ₹${order.total} | ${order.status.toUpperCase()}`).join('\n')}`);
+            } catch (error) {
+                log('order-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function getPatientOrders() {
+            try {
+                const orders = pharmacyNetwork.getOrdersByPatient(currentPatientId);
+                log('order-results', `📋 Patient Orders (${orders.length}):
+${orders.map(order => `- #${order.id.slice(-8)} | ${order.status.toUpperCase()} | ₹${order.total} | ${new Date(order.createdAt).toLocaleString()}`).join('\n')}`);
+            } catch (error) {
+                log('order-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function getPharmacistOrders() {
+            try {
+                const orders = pharmacyNetwork.getOrdersByStatus(null, currentPharmacyId);
+                if (orders.length === 0) {
+                    log('pharmacist-results', '📭 No orders for this pharmacy');
+                    return;
+                }
+
+                log('pharmacist-results', `📋 Pharmacy Orders (${orders.length}):
+${orders.map(order => `- #${order.id.slice(-8)} | ${order.patientName} | ₹${order.total} | Status: ${order.status.toUpperCase()}`).join('\n')}`);
+
+                if (!currentOrderId && orders.length > 0) {
+                    currentOrderId = orders[0].id;
+                    log('pharmacist-results', `🎯 Using order ${currentOrderId.slice(-8)} for testing`);
+                }
+            } catch (error) {
+                log('pharmacist-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function confirmOrder() {
+            try {
+                if (!currentOrderId) {
+                    log('pharmacist-results', '❌ No current order to confirm');
+                    return;
+                }
+
+                pharmacyNetwork.updateOrderStatus(currentOrderId, 'confirmed', 'Order confirmed by pharmacy');
+                log('pharmacist-results', `✅ Order #${currentOrderId.slice(-8)} confirmed!`);
+            } catch (error) {
+                log('pharmacist-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function startPreparing() {
+            try {
+                if (!currentOrderId) {
+                    log('pharmacist-results', '❌ No current order to prepare');
+                    return;
+                }
+
+                pharmacyNetwork.updateOrderStatus(currentOrderId, 'preparing', 'Pharmacy started preparing the order');
+                log('pharmacist-results', `🔄 Order #${currentOrderId.slice(-8)} preparation started!`);
+            } catch (error) {
+                log('pharmacist-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function markReady() {
+            try {
+                if (!currentOrderId) {
+                    log('pharmacist-results', '❌ No current order to mark ready');
+                    return;
+                }
+
+                pharmacyNetwork.updateOrderStatus(currentOrderId, 'ready', 'Order is ready for pickup/delivery');
+                log('pharmacist-results', `📦 Order #${currentOrderId.slice(-8)} marked as ready!`);
+            } catch (error) {
+                log('pharmacist-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function getAvailableDeliveries() {
+            try {
+                const readyOrders = pharmacyNetwork.getOrdersByStatus('ready');
+                log('delivery-results', `🚚 Orders Ready for Delivery (${readyOrders.length}):
+${readyOrders.map(order => `- #${order.id.slice(-8)} | ${order.patientName} | ₹${order.total} | 📍 ${order.patientAddress}`).join('\n')}`);
+            } catch (error) {
+                log('delivery-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function assignDelivery() {
+            try {
+                if (!currentOrderId) {
+                    log('delivery-results', '❌ No current order to assign for delivery');
+                    return;
+                }
+
+                pharmacyNetwork.updateOrderStatus(currentOrderId, 'assigned', 'Delivery person assigned');
+                log('delivery-results', `🚚 Order #${currentOrderId.slice(-8)} assigned to delivery person!`);
+            } catch (error) {
+                log('delivery-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function simulateDelivery() {
+            try {
+                if (!currentOrderId) {
+                    log('delivery-results', '❌ No current order for delivery simulation');
+                    return;
+                }
+
+                // Simulate delivery steps
+                setTimeout(() => {
+                    pharmacyNetwork.updateOrderStatus(currentOrderId, 'picked_up', 'Order picked up by delivery person');
+                    log('delivery-results', `📦 Order #${currentOrderId.slice(-8)} picked up`);
+                }, 1000);
+
+                setTimeout(() => {
+                    pharmacyNetwork.updateOrderStatus(currentOrderId, 'out_for_delivery', 'Order is out for delivery');
+                    log('delivery-results', `🚛 Order #${currentOrderId.slice(-8)} out for delivery`);
+                }, 3000);
+
+                setTimeout(() => {
+                    pharmacyNetwork.updateOrderStatus(currentOrderId, 'delivered', 'Order delivered successfully');
+                    log('delivery-results', `✅ Order #${currentOrderId.slice(-8)} delivered successfully!`);
+                }, 6000);
+
+                log('delivery-results', '🎬 Delivery simulation started...');
+            } catch (error) {
+                log('delivery-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function clearAllData() {
+            try {
+                pharmacyNetwork.orders.clear();
+                log('system-results', '🗑️ All order data cleared');
+            } catch (error) {
+                log('system-results', `❌ Error: ${error.message}`);
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                initializeSystem();
+                setupPharmacies();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

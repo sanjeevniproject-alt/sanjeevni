@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Location Debug - Sanjeevni</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .debug-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        .pharmacy-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin-top: 20px; }
+        .pharmacy-card { background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd; }
+        .pharmacy-card h4 { margin: 0 0 10px 0; color: #333; }
+        .pharmacy-detail { font-size: 0.9em; margin: 5px 0; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 Pharmacy Location Debug Tool</h1>
+        <p>This tool helps debug location and pharmacy detection issues in the Sanjeevni platform.</p>
+
+        <!-- Current Status -->
+        <div class="debug-section">
+            <h3>📊 Current Status</h3>
+            <div id="current-status"></div>
+        </div>
+
+        <!-- Location Testing -->
+        <div class="debug-section">
+            <h3>📍 Location Testing</h3>
+            <button onclick="testCurrentLocation()">Test Current Location</button>
+            <button onclick="testChandigarhLocation()">Test Chandigarh Location</button>
+            <button onclick="testAmritsarLocation()">Test Amritsar Location</button>
+            <div id="location-results"></div>
+        </div>
+
+        <!-- Pharmacy Loading -->
+        <div class="debug-section">
+            <h3>🏪 Pharmacy Data</h3>
+            <button onclick="loadPharmacyData()">Load All Pharmacies</button>
+            <button onclick="filterPharmaciesByCity('Chandigarh')">Filter Chandigarh</button>
+            <button onclick="filterPharmaciesByCity('Amritsar')">Filter Amritsar</button>
+            <div id="pharmacy-results"></div>
+        </div>
+
+        <!-- Distance Calculation -->
+        <div class="debug-section">
+            <h3>📏 Distance Calculation Test</h3>
+            <button onclick="testDistanceCalculation()">Test Distance Calculation</button>
+            <div id="distance-results"></div>
+        </div>
+
+        <!-- Error Log -->
+        <div class="debug-section">
+            <h3>🐛 Error Log</h3>
+            <button onclick="clearErrorLog()">Clear Log</button>
+            <div id="error-log"></div>
+        </div>
+    </div>
+
+    <script>
+        let errorLog = [];
+        
+        // Override console.error to capture errors
+        const originalConsoleError = console.error;
+        console.error = function(...args) {
+            errorLog.push({
+                timestamp: new Date().toISOString(),
+                error: args.join(' ')
+            });
+            updateErrorLog();
+            originalConsoleError.apply(console, args);
+        };
+
+        function updateStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('current-status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        function testCurrentLocation() {
+            const resultsDiv = document.getElementById('location-results');
+            resultsDiv.innerHTML = '<div class="status info">Testing current location...</div>';
+            
+            if (!navigator.geolocation) {
+                resultsDiv.innerHTML = '<div class="status error">Geolocation not supported</div>';
+                return;
+            }
+
+            const options = {
+                enableHighAccuracy: false,
+                timeout: 15000,
+                maximumAge: 600000
+            };
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const location = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude,
+                        accuracy: position.coords.accuracy
+                    };
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="status success">✅ Location detected successfully!</div>
+                        <pre>${JSON.stringify(location, null, 2)}</pre>
+                    `;
+                },
+                (error) => {
+                    resultsDiv.innerHTML = `
+                        <div class="status error">❌ Location detection failed</div>
+                        <p><strong>Error Code:</strong> ${error.code}</p>
+                        <p><strong>Message:</strong> ${error.message}</p>
+                    `;
+                },
+                options
+            );
+        }
+
+        function testChandigarhLocation() {
+            const resultsDiv = document.getElementById('location-results');
+            const location = { lat: 30.7333, lng: 76.7794, address: 'Chandigarh, Punjab' };
+            
+            resultsDiv.innerHTML = `
+                <div class="status success">✅ Chandigarh location loaded</div>
+                <pre>${JSON.stringify(location, null, 2)}</pre>
+            `;
+        }
+
+        function testAmritsarLocation() {
+            const resultsDiv = document.getElementById('location-results');
+            const location = { lat: 31.6340, lng: 74.8723, address: 'Amritsar, Punjab' };
+            
+            resultsDiv.innerHTML = `
+                <div class="status success">✅ Amritsar location loaded</div>
+                <pre>${JSON.stringify(location, null, 2)}</pre>
+            `;
+        }
+
+        function loadPharmacyData() {
+            const resultsDiv = document.getElementById('pharmacy-results');
+            
+            // Simulate the pharmacy data from the main application
+            const pharmacies = [
+                // Chandigarh pharmacies (12)
+                { id: 'ph1', name: 'Apollo Pharmacy', city: 'Chandigarh', lat: 30.7267, lng: 76.7790 },
+                { id: 'ph2', name: 'LifeCare Pharmacy', city: 'Chandigarh', lat: 30.7156, lng: 76.7694 },
+                { id: 'ph3', name: 'Guardian Pharmacy', city: 'Chandigarh', lat: 30.7391, lng: 76.7849 },
+                { id: 'ph4', name: 'MedPlus Pharmacy', city: 'Chandigarh', lat: 30.7420, lng: 76.7610 },
+                { id: 'ph5', name: 'Wellness Forever', city: 'Chandigarh', lat: 30.7523, lng: 76.8011 },
+                { id: 'ph6', name: 'Fortis Pharmacy', city: 'Mohali', lat: 30.7046, lng: 76.6974 },
+                { id: 'ph7', name: 'Remedy Pharmacy', city: 'Panchkula', lat: 30.6942, lng: 76.8606 },
+                { id: 'ph8', name: 'Health Mart', city: 'Chandigarh', lat: 30.7100, lng: 76.8100 },
+                { id: 'ph9', name: 'Care Pharmacy', city: 'Chandigarh', lat: 30.7223, lng: 76.7345 },
+                { id: 'ph10', name: 'Express Pharmacy', city: 'Chandigarh', lat: 30.7389, lng: 76.7234 },
+                { id: 'ph11', name: 'Prime Pharmacy', city: 'Mohali', lat: 30.6734, lng: 76.7156 },
+                { id: 'ph12', name: 'Unity Pharmacy', city: 'Panchkula', lat: 30.6856, lng: 76.8523 },
+                // Amritsar pharmacies (10)
+                { id: 'ph13', name: 'Apollo Pharmacy Amritsar', city: 'Amritsar', lat: 31.6340, lng: 74.8723 },
+                { id: 'ph14', name: 'LifeCare Medical Store', city: 'Amritsar', lat: 31.6307, lng: 74.8567 },
+                { id: 'ph15', name: 'Guardian Pharmacy Amritsar', city: 'Amritsar', lat: 31.6267, lng: 74.8620 },
+                { id: 'ph16', name: 'Remedy Plus Pharmacy', city: 'Amritsar', lat: 31.6380, lng: 74.8650 },
+                { id: 'ph17', name: 'MedPlus Amritsar', city: 'Amritsar', lat: 31.6420, lng: 74.8789 },
+                { id: 'ph18', name: 'Golden City Pharmacy', city: 'Amritsar', lat: 31.6280, lng: 74.8456 },
+                { id: 'ph19', name: 'Wellness Forever Amritsar', city: 'Amritsar', lat: 31.6456, lng: 74.8890 },
+                { id: 'ph20', name: 'Care Point Pharmacy', city: 'Amritsar', lat: 31.6123, lng: 74.8345 },
+                { id: 'ph21', name: 'Fortis Pharmacy Amritsar', city: 'Amritsar', lat: 31.6234, lng: 74.8234 },
+                { id: 'ph22', name: 'Shree Ram Medical Store', city: 'Amritsar', lat: 31.6345, lng: 74.8567 },
+                // Extended Distance Pharmacies (10)
+                { id: 'ph23', name: 'Village Health Pharmacy', city: 'Kharar', lat: 30.7518, lng: 76.6469 },
+                { id: 'ph24', name: 'Mandi Pharmacy', city: 'Zirakpur', lat: 30.6422, lng: 76.8177 },
+                { id: 'ph25', name: 'Highway Medical Store', city: 'Rajpura', lat: 30.4816, lng: 76.5944 },
+                { id: 'ph26', name: 'Town Pharmacy', city: 'Morinda', lat: 30.7869, lng: 76.4989 },
+                { id: 'ph27', name: 'District Pharmacy', city: 'Sirhind', lat: 30.6434, lng: 76.3818 },
+                { id: 'ph28', name: 'Rural Care Pharmacy', city: 'Samana', lat: 30.1489, lng: 76.1928 },
+                { id: 'ph29', name: 'Border Pharmacy', city: 'Tarn Taran', lat: 31.4517, lng: 74.9255 },
+                { id: 'ph30', name: 'Countryside Pharmacy', city: 'Jandiala Guru', lat: 31.5633, lng: 75.0267 },
+                { id: 'ph31', name: 'Heritage Pharmacy', city: 'Goindwal Sahib', lat: 31.3219, lng: 75.1608 },
+                { id: 'ph32', name: 'River Town Pharmacy', city: 'Beas', lat: 31.8810, lng: 75.7070 }
+            ];
+            
+            resultsDiv.innerHTML = `
+                <div class="status success">✅ Loaded ${pharmacies.length} pharmacies</div>
+                <div class="pharmacy-list">
+                    ${pharmacies.map(p => `
+                        <div class="pharmacy-card">
+                            <h4>${p.name}</h4>
+                            <div class="pharmacy-detail">📍 ${p.city}</div>
+                            <div class="pharmacy-detail">🔢 ID: ${p.id}</div>
+                            <div class="pharmacy-detail">📍 Lat: ${p.lat}, Lng: ${p.lng}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function filterPharmaciesByCity(city) {
+            loadPharmacyData();
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.pharmacy-card');
+                cards.forEach(card => {
+                    const cityText = card.querySelector('.pharmacy-detail').textContent;
+                    if (!cityText.includes(city)) {
+                        card.style.display = 'none';
+                    }
+                });
+                
+                updateStatus(`Filtered to show only ${city} pharmacies`, 'success');
+            }, 100);
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function testDistanceCalculation() {
+            const resultsDiv = document.getElementById('distance-results');
+            
+            // Test distances from Chandigarh to various locations
+            const chandigarh = { lat: 30.7333, lng: 76.7794 };
+            const amritsar = { lat: 31.6340, lng: 74.8723 };
+            const mohali = { lat: 30.7046, lng: 76.7179 };
+            
+            const distanceToAmritsar = calculateDistance(chandigarh.lat, chandigarh.lng, amritsar.lat, amritsar.lng);
+            const distanceToMohali = calculateDistance(chandigarh.lat, chandigarh.lng, mohali.lat, mohali.lng);
+            
+            resultsDiv.innerHTML = `
+                <div class="status success">✅ Distance calculations completed</div>
+                <div class="status info">
+                    📏 Chandigarh to Amritsar: ${distanceToAmritsar.toFixed(2)} km<br>
+                    📏 Chandigarh to Mohali: ${distanceToMohali.toFixed(2)} km
+                </div>
+            `;
+        }
+
+        function updateErrorLog() {
+            const logDiv = document.getElementById('error-log');
+            if (errorLog.length === 0) {
+                logDiv.innerHTML = '<div class="status success">No errors logged</div>';
+                return;
+            }
+            
+            const logHtml = errorLog.map(entry => `
+                <div class="status error">
+                    <strong>${entry.timestamp}</strong><br>
+                    ${entry.error}
+                </div>
+            `).join('');
+            
+            logDiv.innerHTML = logHtml;
+        }
+
+        function clearErrorLog() {
+            errorLog = [];
+            updateErrorLog();
+            updateStatus('Error log cleared', 'success');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStatus('Debug tool loaded successfully', 'success');
+            updateErrorLog();
+        });
+    </script>
+</body>
+</html>

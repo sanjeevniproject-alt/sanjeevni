@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Notification Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .section {
+            border: 1px solid #ddd;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+        }
+        .btn-primary { background: #007bff; }
+        .btn-success { background: #28a745; }
+        .btn-danger { background: #dc3545; }
+        .btn-warning { background: #ffc107; color: #000; }
+        
+        .log {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+        }
+        
+        .notification {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.3s ease;
+        }
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .notification.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .notification.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .notification.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+    <script src="js/pharmacy-network.js"></script>
+</head>
+<body>
+    <h1>🔔 Order Notification Test</h1>
+    <p>This page tests the real-time notification system between patient orders and pharmacist dashboard.</p>
+
+    <div class="section">
+        <h2>👤 Patient Actions</h2>
+        <button class="btn btn-success" onclick="placeOrder()">Place Test Order</button>
+        <button class="btn btn-primary" onclick="checkOrderStatus()">Check Order Status</button>
+        <div id="patient-log" class="log"></div>
+    </div>
+
+    <div class="section">
+        <h2>💊 Pharmacist Actions</h2>
+        <button class="btn btn-primary" onclick="initPharmacist()">Initialize Pharmacist System</button>
+        <button class="btn btn-warning" onclick="confirmOrder()">Confirm Order</button>
+        <button class="btn btn-success" onclick="markReady()">Mark Ready</button>
+        <div id="pharmacist-log" class="log"></div>
+    </div>
+
+    <div class="section">
+        <h2>📊 System Status</h2>
+        <button class="btn btn-primary" onclick="checkSystem()">Check System Status</button>
+        <button class="btn btn-danger" onclick="clearLogs()">Clear Logs</button>
+        <div id="system-log" class="log"></div>
+    </div>
+
+    <div id="notifications" style="position: fixed; top: 20px; right: 20px; width: 300px; z-index: 1000;"></div>
+
+    <script>
+        let currentOrderId = null;
+        let pharmacistInitialized = false;
+        let eventListener = null;
+
+        function log(section, message) {
+            const logElement = document.getElementById(`${section}-log`);
+            const timestamp = new Date().toLocaleTimeString();
+            logElement.textContent = `[${timestamp}] ${message}\n` + logElement.textContent;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notificationsContainer = document.getElementById('notifications');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            notificationsContainer.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 100);
+            setTimeout(() => {
+                notification.remove();
+            }, 4000);
+        }
+
+        function placeOrder() {
+            try {
+                if (typeof pharmacyNetwork === 'undefined') {
+                    log('patient', 'ERROR: Pharmacy network not loaded');
+                    showNotification('Pharmacy network not available', 'error');
+                    return;
+                }
+
+                const pharmacy = pharmacyNetwork.getPharmacyById('pharmacy_001');
+                if (!pharmacy || pharmacy.medicines.length === 0) {
+                    log('patient', 'ERROR: No pharmacy or medicines available');
+                    showNotification('No medicines available', 'error');
+                    return;
+                }
+
+                // Select first 2 medicines for the test order
+                const selectedMedicines = pharmacy.medicines.slice(0, 2).map(med => ({
+                    medicineId: med.id,
+                    name: med.name,
+                    brand: med.brand,
+                    price: med.price,
+                    quantity: 1,
+                    total: med.price
+                }));
+
+                const orderData = {
+                    patientId: 'test_patient_001',
+                    patientName: 'Test Patient',
+                    patientPhone: '+91-9876543210',
+                    patientAddress: '123 Test Street, Mumbai, India',
+                    pharmacyId: 'pharmacy_001',
+                    items: selectedMedicines,
+                    subtotal: selectedMedicines.reduce((sum, item) => sum + item.total, 0),
+                    deliveryFee: 20,
+                    total: selectedMedicines.reduce((sum, item) => sum + item.total, 0) + 20,
+                    paymentMethod: 'Cash on Delivery',
+                    deliveryType: 'home_delivery'
+                };
+
+                console.log('Creating order with data:', orderData);
+                const order = pharmacyNetwork.createOrder(orderData);
+                currentOrderId = order.id;
+
+                log('patient', `✅ Order placed successfully!
+Order ID: ${order.id}
+Pharmacy: ${pharmacy.name}
+Items: ${order.items.length}
+Total: ₹${order.total}
+Status: ${order.status.toUpperCase()}`);
+
+                showNotification(`Order placed! ID: #${order.id.slice(-8)}`, 'success');
+
+            } catch (error) {
+                log('patient', `❌ Error placing order: ${error.message}`);
+                showNotification('Error placing order: ' + error.message, 'error');
+            }
+        }
+
+        function checkOrderStatus() {
+            try {
+                if (!currentOrderId) {
+                    log('patient', '❌ No current order to check');
+                    return;
+                }
+
+                const order = pharmacyNetwork.getOrderById(currentOrderId);
+                if (order) {
+                    log('patient', `📋 Order Status: ${order.status.toUpperCase()}
+Last Updated: ${new Date(order.updatedAt).toLocaleString()}`);
+                } else {
+                    log('patient', '❌ Order not found');
+                }
+            } catch (error) {
+                log('patient', `❌ Error checking status: ${error.message}`);
+            }
+        }
+
+        function initPharmacist() {
+            try {
+                if (typeof pharmacyNetwork === 'undefined') {
+                    log('pharmacist', 'ERROR: Pharmacy network not loaded');
+                    return;
+                }
+
+                // Setup event listener for pharmacy updates
+                if (eventListener) {
+                    window.removeEventListener('pharmacy_network_update', eventListener);
+                }
+
+                eventListener = (e) => {
+                    const { event, data } = e.detail;
+                    log('pharmacist', `🔔 Received notification: ${event}`);
+                    
+                    if (event === 'order_created') {
+                        if (data.pharmacyId === 'pharmacy_001') {
+                            log('pharmacist', `🚨 NEW ORDER RECEIVED!
+Order ID: ${data.id}
+Patient: ${data.patientName}
+Total: ₹${data.total}
+Status: ${data.status.toUpperCase()}`);
+                            
+                            showNotification(`New Order from ${data.patientName}!`, 'success');
+                        }
+                    } else if (event === 'order_status_updated') {
+                        if (data.pharmacyId === 'pharmacy_001') {
+                            log('pharmacist', `📝 Order status updated: ${data.status.toUpperCase()}`);
+                        }
+                    }
+                };
+
+                window.addEventListener('pharmacy_network_update', eventListener);
+                pharmacistInitialized = true;
+
+                log('pharmacist', '✅ Pharmacist system initialized and listening for orders...');
+                showNotification('Pharmacist system ready', 'info');
+
+            } catch (error) {
+                log('pharmacist', `❌ Error initializing: ${error.message}`);
+            }
+        }
+
+        function confirmOrder() {
+            try {
+                if (!currentOrderId) {
+                    log('pharmacist', '❌ No current order to confirm');
+                    return;
+                }
+
+                pharmacyNetwork.updateOrderStatus(currentOrderId, 'confirmed', 'Order confirmed by pharmacy');
+                log('pharmacist', `✅ Order #${currentOrderId.slice(-8)} confirmed!`);
+                showNotification('Order confirmed!', 'success');
+
+            } catch (error) {
+                log('pharmacist', `❌ Error confirming order: ${error.message}`);
+            }
+        }
+
+        function markReady() {
+            try {
+                if (!currentOrderId) {
+                    log('pharmacist', '❌ No current order to mark ready');
+                    return;
+                }
+
+                pharmacyNetwork.updateOrderStatus(currentOrderId, 'ready', 'Order is ready for pickup/delivery');
+                log('pharmacist', `📦 Order #${currentOrderId.slice(-8)} marked as ready!`);
+                showNotification('Order ready for delivery!', 'success');
+
+            } catch (error) {
+                log('pharmacist', `❌ Error marking ready: ${error.message}`);
+            }
+        }
+
+        function checkSystem() {
+            try {
+                log('system', `📊 System Status:
+- Pharmacy Network: ${typeof pharmacyNetwork !== 'undefined' ? '✅ Loaded' : '❌ Not loaded'}
+- Pharmacies: ${pharmacyNetwork ? pharmacyNetwork.pharmacies.size : 'N/A'}
+- Orders: ${pharmacyNetwork ? pharmacyNetwork.orders.size : 'N/A'}
+- Event Listener: ${eventListener ? '✅ Active' : '❌ Not active'}
+- Current Order: ${currentOrderId || 'None'}`);
+
+                if (pharmacyNetwork) {
+                    const pendingOrders = pharmacyNetwork.getOrdersByStatus('pending', 'pharmacy_001');
+                    log('system', `📋 Pending orders for pharmacy_001: ${pendingOrders.length}`);
+                    
+                    pendingOrders.forEach((order, index) => {
+                        log('system', `  ${index + 1}. Order #${order.id.slice(-8)} - ${order.patientName} - ₹${order.total}`);
+                    });
+                }
+
+            } catch (error) {
+                log('system', `❌ Error checking system: ${error.message}`);
+            }
+        }
+
+        function clearLogs() {
+            document.getElementById('patient-log').textContent = '';
+            document.getElementById('pharmacist-log').textContent = '';
+            document.getElementById('system-log').textContent = '';
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                if (typeof pharmacyNetwork !== 'undefined') {
+                    log('system', '✅ Pharmacy network loaded successfully');
+                    checkSystem();
+                } else {
+                    log('system', '❌ Pharmacy network failed to load');
+                }
+            }, 1000);
+        });
+
+        // Global error handler
+        window.addEventListener('error', (e) => {
+            log('system', `❌ JavaScript Error: ${e.message}`);
+            showNotification('JavaScript error occurred', 'error');
+        });
+    </script>
+</body>
+</html>

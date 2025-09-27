@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="delivery.dashboard.title">Sanjeevni - Delivery Dashboard</title>
+    <meta name="description" content="Delivery person dashboard for Sanjeevni digital healthcare platform">
+    <link rel="stylesheet" href="css/delivery-dashboard.css">
+    <link rel="stylesheet" href="css/notifications.css">
+    <link rel="stylesheet" href="css/payment.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    
+    <link rel="icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f3e5.png" type="image/png">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <!-- Logo -->
+            <div class="header-logo">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <div class="logo-text">
+                        <div class="logo-title" data-translate="delivery.platform_name">Sanjeevni</div>
+                        <div class="logo-subtitle" data-translate="delivery.subtitle">Delivery Partner</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Header Actions -->
+            <div class="header-actions">
+                <!-- Online/Offline Toggle -->
+                <button class="status-toggle" id="status-toggle" onclick="toggleOnlineStatus()">
+                    <i class="fas fa-power-off"></i>
+                    <span id="status-text">Online</span>
+                </button>
+                
+                <!-- Notifications -->
+                <button class="notification-btn" onclick="toggleNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" id="notification-count">3</span>
+                </button>
+                
+                <!-- Language Selector -->
+                <div class="language-selector">
+                    <button class="language-btn" onclick="toggleLanguageDropdown()">
+                        <i class="fas fa-globe"></i>
+                        <span id="current-lang">EN</span>
+                    </button>
+                    <div class="language-dropdown" id="languageDropdown">
+                        <button class="language-option" onclick="handleLanguageChange('en')">English</button>
+                        <button class="language-option" onclick="handleLanguageChange('hi')">हिंदी</button>
+                        <button class="language-option" onclick="handleLanguageChange('pa')">ਪੰਜਾਬੀ</button>
+                    </div>
+                </div>
+                
+                <!-- Profile Menu -->
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=Delivery+Partner&background=4CAF50&color=fff" alt="Profile" class="user-avatar">
+                    <div class="user-menu-dropdown">
+                        <div class="user-info">
+                            <div class="user-name" id="user-name">Raj Kumar</div>
+                            <div class="user-role" data-translate="delivery.role">Delivery Partner</div>
+                            <div class="delivery-partner-id" style="font-size: 0.75rem; color: #666; margin-top: 2px;"></div>
+                        </div>
+                        <hr>
+                        <button class="user-menu-item" onclick="openProfile()">
+                            <i class="fas fa-user"></i>
+                            <span data-translate="delivery.profile">Profile</span>
+                        </button>
+                        <button class="user-menu-item" onclick="openSettings()">
+                            <i class="fas fa-cog"></i>
+                            <span data-translate="delivery.settings">Settings</span>
+                        </button>
+                        <button class="user-menu-item" onclick="openSupport()">
+                            <i class="fas fa-headset"></i>
+                            <span data-translate="delivery.support">Support</span>
+                        </button>
+                        <hr>
+                        <button class="user-menu-item logout-btn" id="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span data-translate="common.logout">Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Overview -->
+        <section class="dashboard-section">
+            <!-- Status Banner -->
+            <div class="status-banner" id="status-banner">
+                <div class="status-indicator online" id="status-indicator">
+                    <i class="fas fa-circle"></i>
+                    <span id="status-banner-text">You are Online and ready for deliveries</span>
+                </div>
+                <button class="status-toggle-btn" onclick="toggleOnlineStatus()">
+                    <span id="toggle-btn-text">Go Offline</span>
+                </button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card earnings">
+                    <div class="stat-icon">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label" data-translate="delivery.today_earnings">Today's Earnings</div>
+                        <div class="stat-number" id="today-earnings">₹485</div>
+                        <div class="stat-change positive">+₹125 from yesterday</div>
+                    </div>
+                </div>
+
+                <div class="stat-card deliveries">
+                    <div class="stat-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label" data-translate="delivery.completed_orders">Completed</div>
+                        <div class="stat-number" id="completed-orders">8</div>
+                        <div class="stat-change">out of 10 orders</div>
+                    </div>
+                </div>
+
+                <div class="stat-card distance">
+                    <div class="stat-icon">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label" data-translate="delivery.distance_covered">Distance</div>
+                        <div class="stat-number" id="distance-covered">45.2 km</div>
+                        <div class="stat-change">today</div>
+                    </div>
+                </div>
+
+                <div class="stat-card rating">
+                    <div class="stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label" data-translate="delivery.rating">Rating</div>
+                        <div class="stat-number" id="current-rating">4.8</div>
+                        <div class="stat-change">last 30 days</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Current Delivery -->
+        <section class="current-delivery-section" id="current-delivery-section">
+            <div class="section-header">
+                <h2>
+                    <i class="fas fa-shipping-fast"></i>
+                    <span data-translate="delivery.current_delivery">Current Delivery</span>
+                </h2>
+            </div>
+            <div class="current-delivery-card" id="current-delivery-card">
+                <!-- Will be populated dynamically -->
+            </div>
+        </section>
+
+        <!-- Pending Orders -->
+        <section class="orders-section">
+            <div class="section-header">
+                <h2>
+                    <i class="fas fa-list-alt"></i>
+                    <span data-translate="delivery.pending_orders">Pending Orders</span>
+                    <span class="order-count" id="pending-count">2</span>
+                </h2>
+                <button class="filter-btn" onclick="openOrderFilters()">
+                    <i class="fas fa-filter"></i>
+                    <span data-translate="delivery.filter">Filter</span>
+                </button>
+            </div>
+            <div class="orders-list" id="pending-orders-list">
+                <!-- Will be populated dynamically -->
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions-section">
+            <div class="section-header">
+                <h3 data-translate="delivery.quick_actions">Quick Actions</h3>
+            </div>
+            <div class="quick-actions-grid">
+                <button class="action-btn" onclick="openEarningsReport()">
+                    <i class="fas fa-chart-line"></i>
+                    <span data-translate="delivery.earnings_report">Earnings Report</span>
+                </button>
+                <button class="action-btn" onclick="openOrderHistory()">
+                    <i class="fas fa-history"></i>
+                    <span data-translate="delivery.order_history">Order History</span>
+                </button>
+                <button class="action-btn emergency" onclick="callSupport()">
+                    <i class="fas fa-phone"></i>
+                    <span data-translate="delivery.emergency_support">Emergency Support</span>
+                </button>
+                <button class="action-btn" onclick="updateLocation()">
+                    <i class="fas fa-location-arrow"></i>
+                    <span data-translate="delivery.update_location">Update Location</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Earnings Summary -->
+        <section class="earnings-section">
+            <div class="section-header">
+                <h3>
+                    <i class="fas fa-wallet"></i>
+                    <span data-translate="delivery.earnings_summary">Earnings Summary</span>
+                </h3>
+                <button class="view-details-btn" onclick="openEarningsReport()">
+                    <span data-translate="delivery.view_details">View Details</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+            <div class="earnings-overview">
+                <div class="earnings-period">
+                    <div class="period-selector">
+                        <button class="period-btn active" data-period="today">Today</button>
+                        <button class="period-btn" data-period="week">This Week</button>
+                        <button class="period-btn" data-period="month">This Month</button>
+                    </div>
+                </div>
+                <div class="earnings-breakdown">
+                    <div class="breakdown-item">
+                        <div class="breakdown-label">Base Earnings</div>
+                        <div class="breakdown-value" id="base-earnings">₹320</div>
+                    </div>
+                    <div class="breakdown-item">
+                        <div class="breakdown-label">Distance Bonus</div>
+                        <div class="breakdown-value" id="distance-bonus">₹85</div>
+                    </div>
+                    <div class="breakdown-item">
+                        <div class="breakdown-label">Tips Received</div>
+                        <div class="breakdown-value" id="tips-received">₹80</div>
+                    </div>
+                    <div class="breakdown-item total">
+                        <div class="breakdown-label">Total Earnings</div>
+                        <div class="breakdown-value" id="total-earnings">₹485</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-section="dashboard">
+            <i class="fas fa-home"></i>
+            <span data-translate="delivery.nav.dashboard">Dashboard</span>
+        </button>
+        <button class="nav-item" data-section="orders">
+            <i class="fas fa-box"></i>
+            <span data-translate="delivery.nav.orders">Orders</span>
+        </button>
+        <button class="nav-item" data-section="map">
+            <i class="fas fa-map-marked-alt"></i>
+            <span data-translate="delivery.nav.map">Map</span>
+        </button>
+        <button class="nav-item" data-section="earnings">
+            <i class="fas fa-wallet"></i>
+            <span data-translate="delivery.nav.earnings">Earnings</span>
+        </button>
+        <button class="nav-item" data-section="profile">
+            <i class="fas fa-user"></i>
+            <span data-translate="delivery.nav.profile">Profile</span>
+        </button>
+    </nav>
+
+    <!-- Order Details Modal -->
+    <div class="modal-overlay" id="order-modal" style="display: none;">
+        <div class="modal-content order-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-box"></i> Order Details</h3>
+                <button class="modal-close" onclick="closeOrderModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="order-modal-content">
+                <!-- Order details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Modal -->
+    <div class="modal-overlay" id="navigation-modal" style="display: none;">
+        <div class="modal-content navigation-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-directions"></i> Navigation</h3>
+                <button class="modal-close" onclick="closeNavigationModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="navigation-content">
+                    <div id="navigation-map" class="navigation-map"></div>
+                    <div class="navigation-actions">
+                        <button class="btn-primary" onclick="openInGoogleMaps()">
+                            <i class="fas fa-external-link-alt"></i>
+                            Open in Google Maps
+                        </button>
+                        <button class="btn-secondary" onclick="openInWaze()">
+                            <i class="fas fa-route"></i>
+                            Open in Waze
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Earnings Report Modal -->
+    <div class="modal-overlay" id="earnings-modal" style="display: none;">
+        <div class="modal-content earnings-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-chart-line"></i> Earnings Report</h3>
+                <button class="modal-close" onclick="closeEarningsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="earnings-modal-content">
+                <!-- Earnings report will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notification-panel">
+        <div class="notification-header">
+            <h3>Notifications</h3>
+            <button class="close-notifications" onclick="toggleNotifications()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="notifications-list" id="notifications-list">
+            <!-- Notifications will be populated here -->
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container">
+        <!-- Toast notifications will appear here -->
+    </div>
+
+    <!-- Scripts -->
+    <!-- Leaflet Map JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <script src="js/translations.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script src="js/notification-system.js"></script>
+    <script src="js/payment-system.js"></script>
+    <script src="js/delivery-orders.js"></script>
+    <script type="module" src="js/delivery-dashboard.js"></script>
+    
+    <script>
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTranslations();
+            
+            // Initialize notification system for delivery partner
+            if (typeof notificationSystem !== 'undefined') {
+                const userId = localStorage.getItem('currentUserId') || 'dp_delivery_001';
+                notificationSystem.init(userId, 'delivery');
+            }
+            
+            // Initialize payment system
+            if (typeof paymentSystem !== 'undefined') {
+                paymentSystem.init();
+            }
+            
+            DeliveryDashboard.init();
+        });
+        
+        // Language dropdown functionality
+        function toggleLanguageDropdown() {
+            const dropdown = document.getElementById('languageDropdown');
+            dropdown.classList.toggle('show');
+        }
+        
+        // Language change handler
+        function handleLanguageChange(lang) {
+            if (typeof changeLanguage === 'function') {
+                changeLanguage(lang);
+                const dropdown = document.getElementById('languageDropdown');
+                dropdown.classList.remove('show');
+            }
+        }
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const selector = document.querySelector('.language-selector');
+            const dropdown = document.getElementById('languageDropdown');
+            
+            if (selector && !selector.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
